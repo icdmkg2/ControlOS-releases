@@ -1,0 +1,18 @@
+{
+  "domain": "controlos_panels",
+  "name": "ControlOS Panels",
+  "codeowners": [
+    "@icdmkg2"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom"
+  ],
+  "documentation": "https://github.com/icdmkg2/ControlOS-releases#controlos-panels",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/icdmkg2/ControlOS-releases/issues",
+  "single_config_entry": true,
+  "version": "3.0.0-dev"
+}

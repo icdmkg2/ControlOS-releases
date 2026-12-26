@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ControlOS Panels",
+        "description": "Add the ControlOS sidebar page to manage all ControlOS wall screens from Home Assistant.",
+        "data": {
+          "sidebar_title": "Sidebar title",
+          "require_admin": "Only show to administrators"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "ControlOS Panels is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ControlOS Panels options",
+        "data": {
+          "sidebar_title": "Sidebar title",
+          "require_admin": "Only show to administrators"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1655 @@
+// ControlOS Panels: every panel in the house on one page inside Home Assistant.
+// Install via HACS (recommended) or panel_custom — see remote/README.md.
+// Talks to each panel via its ESPHome actions (controlos_get / controlos_set / controlos_action
+// in esphome/model/remote.yaml, plus notify in platform/api.yaml); the panel replies with the
+// event esphome.controlos_config. Previews are drawn in the browser; nothing is streamed.
+
+const T = {
+  en: {
+    all: "All screens",
+    none: "No panels found. Update each panel to a ControlOS version with remote management and add it to Home Assistant through ESPHome.",
+    refresh: "Refresh",
+    selectAll: "Select all",
+    clearSel: "Clear",
+    waiting: "Connecting…",
+    online: "Connected",
+    asleep: "Connected · Screen off",
+    sending: "Sending…",
+    offline: "Not connected",
+    queued: "Queued — will send when connected",
+    edit: "Edit",
+    change: (n) => `Change ${n} screen${n === 1 ? "" : "s"}`,
+    pick: "Tick screens to change them together, or tap Edit on any screen.",
+    theme: "Theme",
+    dark: "Dark",
+    light: "Light",
+    auto: "Auto",
+    lang: "Language",
+    saver: "Clock appears after",
+    off: "Screen turns off after",
+    underClock: "Under the clock",
+    music: "Music",
+    weather: "Weather",
+    redClock: "Dim red clock at night",
+    afterSunset: "After sunset",
+    h22to6: "22 to 6",
+    brightness: "Brightness",
+    sky: "Sky behind Home",
+    nav: "Bottom bar",
+    nightSection: "At night",
+    nightDim: "Dim screen at night",
+    nightLevel: "Night brightness",
+    nightFrom: "Night starts",
+    morningFrom: "Starts getting brighter",
+    nightNote: "Climbs back to normal brightness over 90 minutes.",
+    boilerLook: "Boiler look",
+    draining: "Draining",
+    ring: "Ring",
+    lightMode: "Lights control",
+    bulb: "Bulb",
+    wallSwitch: "Wall switch",
+    on: "On",
+    offw: "Off",
+    copyFrom: "Copy Home screen from",
+    copyBtn: "Queue copy",
+    send: (n) => `Send to ${n}`,
+    sendOne: "Send to screen",
+    saved: "Saved on screen",
+    queuedToast: "Screen offline — change queued",
+    actionSent: "Command sent",
+    notifSent: "Notification sent",
+    nothing: "Nothing to send",
+    failed: "Could not reach the screen",
+    back: "All screens",
+    home: "Home",
+    display: "Display",
+    sleep: "Sleep",
+    devices: "Devices",
+    control: "Control",
+    tile: "Selected tile",
+    shows: "What it shows",
+    name: "Name",
+    sensor: "Sensor",
+    remove: "Remove tile",
+    grid: "Grid",
+    copyTo: "Copy Home layout to another screen",
+    hint: "Drag a tile to move it (other tiles make room), drag its dot to resize. Tap an empty spot to add a tile.",
+    nosel: "Tap a tile on the preview to edit it.",
+    never: "Never",
+    sec: "s",
+    min: "min",
+    notChosen: "Not chosen",
+    search: "Search…",
+    noMatch: "No matching entities",
+    tooLong: "Entity ID is longer than 63 characters — the panel cannot save it across restarts yet.",
+    discard: "Discard",
+    restartNote: "Changing devices or sensors restarts the screen once nobody is touching it.",
+    scenes: "Scenes",
+    sceneSlot: (n) => `Scene ${n}`,
+    sceneName: "Button name (optional)",
+    wxAlerts: "Weather alerts in Inbox",
+    wxRain: "Rain",
+    wxHeat: "Heat > 33°",
+    wxStorm: "Storm & hail",
+    wxFrost: "Frost ≤ 0°",
+    quickActions: "Screen actions",
+    identify: "Identify",
+    wake: "Wake",
+    sleepNow: "Sleep",
+    restart: "Restart",
+    confirmRestart: "Tap again to restart",
+    notifyHead: "Send notification",
+    notifyTitle: "Title",
+    notifyMsg: "Message",
+    notifyUrgent: "Urgent pop-up (stays until dismissed)",
+    notifySend: "Send notification",
+    updates: "Software update",
+    installed: "Installed",
+    updateReady: (v) => `Update ready: ${v}`,
+    upToDate: "Up to date",
+    checking: "Checking for updates…",
+    checkFailed: "Last check failed",
+    localBuild: "Local build (no update channel)",
+    channel: "Update channel",
+    stable: "Stable",
+    devChan: "Dev",
+    autoUpdate: "Auto-update at night",
+    checkNow: "Check now",
+    installNow: "Install update",
+    confirmInstall: "Tap again to install",
+    updateOldPanel: "Update this panel to the latest ControlOS to enable remote actions.",
+    bulkActions: "Quick actions",
+    open: "Open",
+    closed: "Closed",
+    opening: "Opening",
+    closing: "Closing",
+    apps: ["Climate", "Lights", "Music", "Inbox", "Blinds", "Scenes", "Weather", "Sensor", "Empty", "Boiler", "Gate"],
+    dev: {
+      climate: "Air conditioner",
+      light: "Light",
+      light_switch: "Light's wall switch",
+      media: "Music player",
+      mail: "Unread mail sensor",
+      temp: "Room temperature",
+      blinds: "Blinds",
+      gate: "Gate",
+      boiler: "Boiler",
+      boiler_time: "Boiler time left",
+      phone: "Your phone (Find phone)",
+      ac_display: "AC display switch",
+      ac_health: "AC health switch",
+    },
+  },
+  he: {
+    all: "כל המסכים",
+    none: "לא נמצאו מסכים. צריך לעדכן כל מסך לגרסת ControlOS עם ניהול מרחוק, ולהוסיף אותו ל-Home Assistant דרך ESPHome.",
+    refresh: "רענון",
+    selectAll: "בחירת הכל",
+    clearSel: "ניקוי",
+    waiting: "מתחבר…",
+    online: "מחובר",
+    asleep: "מחובר · מסך כבוי",
+    sending: "שולח…",
+    offline: "לא מחובר",
+    queued: "ממתין בתור — יישלח כשיחזור",
+    edit: "עריכה",
+    change: (n) => (n === 1 ? "שינוי למסך אחד" : `שינוי ל-${n} מסכים`),
+    pick: "מסמנים מסכים כדי לשנות אותם יחד, או לוחצים עריכה על מסך.",
+    theme: "ערכת צבעים",
+    dark: "כהה",
+    light: "בהיר",
+    auto: "אוטומטי",
+    lang: "שפה",
+    saver: "השעון מופיע אחרי",
+    off: "המסך נכבה אחרי",
+    underClock: "מתחת לשעון",
+    music: "מוזיקה",
+    weather: "מזג אוויר",
+    redClock: "שעון אדום עמום בלילה",
+    afterSunset: "אחרי השקיעה",
+    h22to6: "22 עד 6",
+    brightness: "בהירות",
+    sky: "שמיים מאחורי הבית",
+    nav: "סרגל תחתון",
+    nightSection: "בלילה",
+    nightDim: "עמעום המסך בלילה",
+    nightLevel: "בהירות בלילה",
+    nightFrom: "הלילה מתחיל",
+    morningFrom: "מתחיל להתבהר",
+    nightNote: "חוזר לבהירות הרגילה במשך שעה וחצי.",
+    boilerLook: "עיצוב הדוד",
+    draining: "מתרוקן",
+    ring: "טבעת",
+    lightMode: "שליטה באור",
+    bulb: "נורה",
+    wallSwitch: "מתג קיר",
+    on: "פועל",
+    offw: "כבוי",
+    copyFrom: "העתקת מסך הבית מתוך",
+    copyBtn: "הוספה להעתקה",
+    send: (n) => (n === 1 ? "שליחה למסך אחד" : `שליחה ל-${n} מסכים`),
+    sendOne: "שליחה למסך",
+    saved: "נשמר במסך",
+    queuedToast: "המסך לא מחובר — השינוי נשמר בתור",
+    actionSent: "הפקודה נשלחה",
+    notifSent: "ההתראה נשלחה",
+    nothing: "אין מה לשלוח",
+    failed: "אין תשובה מהמסך",
+    back: "כל המסכים",
+    home: "מסך הבית",
+    display: "תצוגה",
+    sleep: "שינה",
+    devices: "מכשירים",
+    control: "שליטה",
+    tile: "האריח שנבחר",
+    shows: "מה הוא מציג",
+    name: "שם",
+    sensor: "חיישן",
+    remove: "הסרת האריח",
+    grid: "רשת",
+    copyTo: "העתקת סידור הבית למסך אחר",
+    hint: "גוררים אריח כדי להזיז (השאר מפנים מקום), גוררים את הנקודה כדי לשנות גודל. נגיעה במקום ריק מוסיפה אריח.",
+    nosel: "נוגעים באריח בתצוגה כדי לערוך אותו.",
+    never: "אף פעם",
+    sec: "שנ׳",
+    min: "דק׳",
+    notChosen: "לא נבחר",
+    search: "חיפוש…",
+    noMatch: "אין ישויות מתאימות",
+    tooLong: "מזהה הישות ארוך מ-63 תווים — המסך עדיין לא שומר אותו אחרי הפעלה מחדש.",
+    discard: "ביטול",
+    restartNote: "שינוי מכשירים או חיישנים מפעיל את המסך מחדש כשאף אחד לא נוגע בו.",
+    scenes: "תרחישים",
+    sceneSlot: (n) => `תרחיש ${n}`,
+    sceneName: "שם הכפתור (לא חובה)",
+    wxAlerts: "התראות מזג אוויר בדואר",
+    wxRain: "גשם",
+    wxHeat: "חום מעל 33°",
+    wxStorm: "סערה וברד",
+    wxFrost: "כפור 0° ומטה",
+    quickActions: "פעולות במסך",
+    identify: "זיהוי מסך",
+    wake: "הערה",
+    sleepNow: "כיבוי מסך",
+    restart: "הפעלה מחדש",
+    confirmRestart: "לחיצה נוספת להפעלה מחדש",
+    notifyHead: "שליחת התראה",
+    notifyTitle: "כותרת",
+    notifyMsg: "הודעה",
+    notifyUrgent: "חלון דחוף (נשאר עד סגירה)",
+    notifySend: "שליחת התראה",
+    updates: "עדכון תוכנה",
+    installed: "גרסה מותקנת",
+    updateReady: (v) => `עדכון מוכן: ${v}`,
+    upToDate: "הגרסה עדכנית",
+    checking: "בודק עדכונים…",
+    checkFailed: "הבדיקה האחרונה נכשלה",
+    localBuild: "בנייה מקומית (ללא ערוץ עדכונים)",
+    channel: "ערוץ עדכונים",
+    stable: "יציב",
+    devChan: "פיתוח",
+    autoUpdate: "עדכון אוטומטי בלילה",
+    checkNow: "בדיקה עכשיו",
+    installNow: "התקנת עדכון",
+    confirmInstall: "לחיצה נוספת להתקנה",
+    updateOldPanel: "עדכנו את המסך לגרסת ControlOS החדשה כדי להפעיל פעולות מרחוק.",
+    bulkActions: "פעולות מהירות",
+    open: "פתוח",
+    closed: "סגור",
+    opening: "נפתח",
+    closing: "נסגר",
+    apps: ["מיזוג", "אורות", "מוזיקה", "דואר", "תריסים", "תרחישים", "מזג אוויר", "חיישן", "ריק", "דוד", "שער"],
+    dev: {
+      climate: "מזגן",
+      light: "אור",
+      light_switch: "מפסק הקיר של האור",
+      media: "נגן מוזיקה",
+      mail: "חיישן דואר שלא נקרא",
+      temp: "טמפרטורת החדר",
+      blinds: "תריס",
+      gate: "שער",
+      boiler: "דוד",
+      boiler_time: "זמן שנותר לדוד",
+      phone: "הטלפון שלך (מציאת טלפון)",
+      ac_display: "מפסק תצוגת המזגן",
+      ac_health: "מפסק מצב בריאות במזגן",
+    },
+  },
+};
+
+// Colours per app (controlos_core/levels.h): [dark fill, light fill, ink]
+const HUE = {
+  0: ["#6FB9F2", "#7CC3FA", "#06202F"],
+  1: ["#FFC83D", "#FFCB45", "#2E2100"],
+  2: ["#B79BFF", "#BFA4FF", "#1D0E3A"],
+  3: ["#FF8296", "#FF90A1", "#3B0610"],
+  4: ["#6FD6B4", "#7ADDBC", "#04241C"],
+  5: ["#FF8FD0", "#FF9CD6", "#38082C"],
+  6: ["#93A5FF", "#9FAEFF", "#0C1338"],
+  7: ["#86DB8B", "#90E095", "#06270A"],
+  9: ["#FF8A5E", "#FF9468", "#3A0F03"],
+  10: ["#FFAE55", "#FFB463", "#331A00"],
+};
+const PICK_DOMAINS = {
+  climate: ["climate"],
+  light: ["light", "switch"],
+  light_switch: ["switch"],
+  media: ["media_player"],
+  mail: ["sensor"],
+  temp: ["sensor"],
+  blinds: ["cover"],
+  gate: ["cover", "switch"],
+  boiler: ["switch"],
+  boiler_time: ["sensor"],
+  phone: ["__notify_phone__"],
+  ac_display: ["switch"],
+  ac_health: ["switch"],
+};
+const ICONS = {
+  0: '<path d="M10 13V5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0z"/>',
+  1: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z"/>',
+  2: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  3: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
+  4: '<path d="M4 5h16M4 10h16M4 15h16M4 20h16"/>',
+  5: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1-5.5-3-5.5 3 1.2-6.1-4.5-4.2 6.1-.8z"/>',
+  6: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  7: '<path d="M4 18l5-6 4 3 7-9"/>',
+  8: '<path d="M6 6l12 12M18 6L6 18"/>',
+  9: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+  10: '<path d="M4 20V6M20 20V6M4 9h16M9 9v11M15 9v11"/>',
+};
+const NAV_ICONS = [
+  '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  ICONS[1],
+  ICONS[5],
+  '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
+];
+const icon = (a, s) =>
+  `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[a]}</svg>`;
+const svg = (path, s = 18) =>
+  `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const APPS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10];
+const NIGHT_FROM = [20, 21, 22, 23, 0];
+const MORNING_FROM = [5, 6, 7, 8, 9];
+
+const parseNotes = (summary, he) => {
+  const parts = String(summary || "").split("|").map((s) => s.trim()).filter(Boolean);
+  const heLines = parts.filter((s) => s.startsWith("he:")).map((s) => s.slice(3).trim()).filter(Boolean);
+  const enLines = parts.filter((s) => !s.startsWith("he:"));
+  return he && heLines.length ? heLines : enLines;
+};
+
+// Normalize v1 and v2 config payloads into a consistent shape
+const normalizeCfg = (raw) => {
+  const c = structuredClone(raw || {});
+  c.v = c.v || 1;
+  c.channels = Boolean(c.channels);
+  c.awake = c.awake !== false;
+  c.saver_widget = c.saver_widget ?? 1;
+  c.night_clock = c.night_clock ?? 0;
+  c.boiler_ring = Boolean(c.boiler_ring);
+  c.light_switch_mode = Boolean(c.light_switch_mode);
+  c.night = {
+    on: Boolean(c.night?.on),
+    level: c.night?.level ?? 10,
+    from: c.night?.from ?? 22,
+    morning: c.night?.morning ?? 7,
+  };
+  c.wx = {
+    rain: c.wx?.rain ?? true,
+    heat: c.wx?.heat ?? true,
+    storm: c.wx?.storm ?? true,
+    frost: c.wx?.frost ?? false,
+  };
+  c.update = {
+    available: Boolean(c.update?.available),
+    version: c.update?.version || "",
+    checking: Boolean(c.update?.checking),
+    failed: Boolean(c.update?.failed),
+    channel: c.update?.channel ?? 0,
+    auto: Boolean(c.update?.auto),
+    summary: c.update?.summary || "",
+  };
+  c.scenes = Array.from({ length: 4 }, (_, i) => ({
+    entity: c.scenes?.[i]?.entity || "",
+    name: c.scenes?.[i]?.name || "",
+  }));
+  c.devices = {
+    climate: "", light: "", light_switch: "", media: "", mail: "", temp: "",
+    blinds: "", gate: "", boiler: "", boiler_time: "", phone: "", ac_display: "", ac_health: "",
+    ...(c.devices || {}),
+  };
+  c.tiles = Array.isArray(c.tiles) ? c.tiles : [];
+  return c;
+};
+
+// ---- Home's grid, matching controlos_core/home.h
+const GRIDS = [[3, 2], [4, 3], [4, 4], [5, 4]];
+const geo = (grid, nav) => {
+  const [cols, rows] = GRIDS[grid] || GRIDS[1];
+  const top = nav || rows >= 4 ? 100 : 192;
+  const bottom = nav ? 408 : 460;
+  const cw = Math.floor((456 - (cols - 1) * 8) / cols);
+  const ch = Math.floor((bottom - top - (rows - 1) * 8) / rows);
+  return {
+    cols, rows, top, cw, ch,
+    x: (c) => 12 + c * (cw + 8),
+    y: (r) => top + r * (ch + 8),
+    w: (n) => n * cw + (n - 1) * 8,
+    h: (n) => n * ch + (n - 1) * 8,
+  };
+};
+const encode = ({ c, r, w, h }) =>
+  c < 4 && r < 4 && w <= 4 && h <= 4
+    ? 256 | c | (r << 2) | ((w - 1) << 4) | ((h - 1) << 6)
+    : 4096 | c | (r << 3) | ((w - 1) << 6) | ((h - 1) << 9);
+const decode = (v) =>
+  v >= 4096
+    ? { c: v & 7, r: (v >> 3) & 7, w: ((v >> 6) & 7) + 1, h: ((v >> 9) & 7) + 1 }
+    : { c: v & 3, r: (v >> 2) & 3, w: ((v >> 4) & 3) + 1, h: ((v >> 6) & 3) + 1 };
+const overlap = (a, b) => a.c < b.c + b.w && b.c < a.c + a.w && a.r < b.r + b.h && b.r < a.r + a.h;
+const fits = (cfg, q, skip) => {
+  const g = geo(cfg.grid, cfg.nav);
+  if (q.c < 0 || q.r < 0 || q.w < 1 || q.h < 1 || q.c + q.w > g.cols || q.r + q.h > g.rows) return false;
+  return cfg.tiles.every((t, i) => skip.includes(i) || !t.at || !overlap(q, decode(t.at)));
+};
+const place = (t, q) => {
+  t.at = t.size = encode(q);
+};
+// Port of controlos::home_geo::move(): tiles in the way shift into the vacated space or nearest free spot
+const tryMove = (cfg, i, to) => {
+  const g = geo(cfg.grid, cfg.nav);
+  if (to.c < 0 || to.r < 0 || to.w < 1 || to.h < 1 || to.c + to.w > g.cols || to.r + to.h > g.rows) return null;
+  const from = decode(cfg.tiles[i].at);
+  const out = cfg.tiles.map((t) => t.at || 0);
+  const used = Array.from({ length: g.rows }, () => Array(g.cols).fill(false));
+  const fitsHere = (c, r, w, h) => {
+    if (c < 0 || r < 0 || c + w > g.cols || r + h > g.rows) return false;
+    for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) if (used[y][x]) return false;
+    return true;
+  };
+  const fill = (c, r, w, h) => {
+    for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) used[y][x] = true;
+  };
+  const hits = (q) => overlap(to, q);
+  out[i] = encode(to);
+  fill(to.c, to.r, to.w, to.h);
+  for (let j = 0; j < cfg.tiles.length; j++) {
+    if (j === i || !cfg.tiles[j].at) continue;
+    const q = decode(cfg.tiles[j].at);
+    if (!hits(q)) fill(q.c, q.r, q.w, q.h);
+  }
+  for (let area = g.cols * g.rows; area > 0; area--) {
+    for (let j = 0; j < cfg.tiles.length; j++) {
+      if (j === i || !cfg.tiles[j].at) continue;
+      const q = decode(cfg.tiles[j].at);
+      if (q.w * q.h !== area || !hits(q)) continue;
+      let bestC = -1, bestR = -1, best = 999;
+      for (let k = 0; k < g.rows * g.cols; k++) {
+        const x = k % g.cols, y = Math.floor(k / g.cols);
+        if (!fitsHere(x, y, q.w, q.h)) continue;
+        const inLeft = x >= from.c && y >= from.r && x + q.w <= from.c + from.w && y + q.h <= from.r + from.h;
+        const far = inLeft ? 0 : 1 + Math.abs(x - q.c) + Math.abs(y - q.r);
+        if (far < best) { best = far; bestC = x; bestR = y; }
+      }
+      if (bestC < 0) return null;
+      out[j] = encode({ c: bestC, r: bestR, w: q.w, h: q.h });
+      fill(bestC, bestR, q.w, q.h);
+    }
+  }
+  return out;
+};
+// After another grid was chosen: keep what still fits, move or shrink the rest, hide what has no room
+const rearrange = (cfg) => {
+  const g = geo(cfg.grid, cfg.nav);
+  const old = cfg.tiles.map((t) => (t.size >= 256 ? decode(t.size) : t.at ? decode(t.at) : { c: 0, r: 0, w: 1, h: 1 }));
+  cfg.tiles.forEach((t) => (t.at = 0));
+  cfg.tiles.forEach((t, i) => {
+    if (t.app !== 8 && fits(cfg, old[i], [i])) t.at = encode(old[i]);
+  });
+  cfg.tiles.forEach((t, i) => {
+    if (t.app === 8 || t.at) return;
+    for (const [w, h] of [[old[i].w, old[i].h], [1, 1]]) {
+      for (let k = 0; k < g.cols * g.rows && !t.at; k++) {
+        const q = { c: k % g.cols, r: Math.floor(k / g.cols), w, h };
+        if (fits(cfg, q, [i])) t.at = encode(q);
+      }
+    }
+  });
+};
+
+const CSS = `
+:host{display:block;height:100vh;height:100dvh;overflow:auto}
+*{box-sizing:border-box}
+.page{--bg:#07080F;--card:#14131F;--card2:#1F1D2B;--ink:#F5F3FF;--low:#A9A6BC;--line:#2C2A3B;--accent:#7CC3FA;--accent-ink:#06202F;--ok:#4DBE5F;--warn:#FFC83D;--bad:#FF6B5E;
+  color-scheme:dark;min-height:100%;display:flex;background:var(--bg);color:var(--ink);font-family:Rubik,var(--ha-font-family-body,system-ui),sans-serif}
+.page.lightui{--bg:#F3F0F7;--card:#FFFFFF;--card2:#E7E3EF;--ink:#15131F;--low:#55526A;--line:#CFCADB;--accent:#1668A8;--accent-ink:#FFFFFF;--ok:#258A38;--warn:#B87800;--bad:#C8332B;color-scheme:light}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--card2);min-height:42px;padding:0 15px;border-radius:21px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:opacity .12s}
+button:hover:not(:disabled){opacity:.9}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.solid{background:var(--ink);color:var(--bg)}
+button.accent{background:var(--accent);color:var(--accent-ink)}
+button.danger{background:var(--bad);color:#FFFFFF}
+button.ghostbtn{background:transparent;border:1px solid var(--line)}
+button:disabled{opacity:.42;cursor:default}
+main{flex:1;min-width:0;padding:24px;display:flex;flex-direction:column;gap:18px}
+aside{width:360px;flex:none;background:var(--card);padding:22px;display:flex;flex-direction:column;gap:16px;border-inline-start:1px solid var(--line)}
+h1,h2,h3{margin:0;font-weight:600}
+h1{font-size:25px}h2{font-size:18px}h3{font-size:14px;color:var(--low);text-transform:uppercase;letter-spacing:.04em}
+.low{color:var(--low);font-size:13px;margin:0;line-height:1.4}
+.warn{color:var(--warn);font-size:12px;margin:0;line-height:1.35}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head h1{flex:1;min-width:140px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--card);border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.on{border-color:var(--accent)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-top label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:18px;font-weight:600;cursor:pointer;min-width:0;flex:1}
+.card-top label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border-radius:7px;border:2px solid var(--line);background:var(--bg);cursor:pointer;flex:none;display:inline-grid;place-content:center}
+input[type=checkbox]:checked{border-color:var(--accent);background:var(--accent)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-bottom:2px}
+.badge{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--low);white-space:nowrap;direction:ltr}
+.badge.upd{background:var(--accent);color:var(--accent-ink)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-inline-end:7px;flex:none}
+.dot.ok{background:var(--ok)}.dot.busy{background:var(--warn)}
+.status{display:inline-flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field{display:flex;flex-direction:column;gap:7px}
+.section{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.section:first-child{padding-top:0;border-top:0}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>button{flex:1;padding:0 10px;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs>button{flex:1;min-width:74px;padding:0 10px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+select,input[type=text],textarea{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+textarea{min-height:76px;resize:vertical}
+.stage{display:flex;justify-content:center;min-width:0}
+.fit{width:100%;max-width:480px;container-type:inline-size;aspect-ratio:1;position:relative}
+.screen{position:absolute;top:0;left:0;width:480px;height:480px;transform-origin:top left;transform:scale(calc(100cqw / 480px));border-radius:20px;overflow:hidden;background:#152056;color:#fff;direction:ltr}
+.screen.sky-day{background:#66A8E4;color:#0B1A33}.screen.sky-dusk{background:#3A3466;color:#fff}.screen.plain{background:#07080F;color:#fff}.screen.plain.light-theme{background:#F3F0F7;color:#15131F}
+.clock{position:absolute;top:14px;left:20px;font-size:76px;font-weight:600;line-height:1}.small .clock{font-size:52px}
+.screen.rtl .clock{left:auto;right:20px}
+.tile{position:absolute;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;overflow:hidden;text-align:center;touch-action:none;user-select:none}
+.tile b{font-size:28px;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile b.long{font-size:16px}
+.tile span{font-size:13px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.sel{outline:5px solid #fff;outline-offset:2px;overflow:visible;box-shadow:0 0 0 9px #07080F}
+.handle{position:absolute;bottom:-9px;width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid #07080F;right:-9px;cursor:nwse-resize}.rtl .handle{right:auto;left:-9px;cursor:nesw-resize}
+.cell{position:absolute;border-radius:30px;border:2px dashed currentColor;opacity:.4;background:none;color:inherit;min-height:0;padding:0;font-size:26px}
+.ghost{position:absolute;border-radius:30px;border:4px solid #fff;pointer-events:none}.ghost.bad{border-color:#FF5060}
+.navbar{position:absolute;left:12px;right:12px;bottom:10px;height:52px;border-radius:26px;background:#1F1D2B;display:flex;align-items:center;justify-content:space-around;color:#F5F3FF;padding:0 12px}
+.screen.light-theme .navbar{background:#E7E3EF;color:#15131F}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips button{flex-direction:column;gap:4px;height:64px;border-radius:16px;font-size:13px;padding:0 4px;border:3px solid transparent}
+.chips button.on{border-color:var(--ink)}
+.picker{position:relative}
+.picker-btn{width:100%;justify-content:space-between;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-weight:400;text-align:start}
+.picker-btn .p-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;text-align:start}
+.picker-pop{margin-top:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.picker-list{max-height:210px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.picker-item{width:100%;justify-content:space-between;border-radius:10px;min-height:36px;padding:6px 10px;background:transparent;font-size:13px;text-align:start}
+.picker-item:hover{background:var(--card2)}
+.picker-item.on{background:var(--ink);color:var(--bg)}
+.picker-item small{opacity:.7;font-size:11px;direction:ltr;overflow:hidden;text-overflow:ellipsis;max-width:52%}
+.checkrow{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;min-height:36px}
+.notes{margin:4px 0 0;padding-inline-start:18px;font-size:13px;color:var(--low);display:flex;flex-direction:column;gap:4px}
+.upd-card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:22px;z-index:20;font-weight:500}
+.menu{min-height:42px}
+.actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.scene-box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.wx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:960px){.page{flex-direction:column}aside{width:auto;border-inline-start:0;border-top:1px solid var(--line)}main{padding:14px}}
+`;
+
+class ControlOsPanels extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this.panels = new Map(); // action prefix -> { cfg, deviceId, state: "waiting"|"online"|"offline", sending: bool }
+    this.chosen = new Set();
+    this.bulk = {}; // pending bulk settings
+    this.bulkCopyFrom = "";
+    this.bulkNotify = { title: "", message: "", urgent: false };
+    this.edit = null; // { id, cfg (draft), tab, sel, notify: { title, message, urgent } }
+    this.picker = null; // { key, q } for open searchable entity picker
+    this.confirmKey = ""; // 2-step confirmation key ("restart:id", "install:id", "bulk_restart")
+    this.pending = JSON.parse(localStorage.getItem("controlos-pending") || "{}");
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (!this._unsub) {
+      this._unsub = hass.connection.subscribeEvents((e) => this.report(e), "esphome.controlos_config");
+      this._unsub.then(() => this.discover());
+    } else if (this.found().join() !== [...this.panels.keys()].join()) {
+      this.discover();
+    }
+    const sig = this.signature();
+    if (sig !== this._sig) {
+      this._sig = sig;
+      this.render();
+    }
+  }
+  set narrow(v) {
+    this._narrow = v;
+    this.render();
+  }
+
+  disconnectedCallback() {
+    if (this._unsub) this._unsub.then((u) => u());
+    this._unsub = null;
+    clearTimeout(this._toastTimer);
+    for (const p of this.panels.values()) {
+      clearTimeout(p.timer);
+      clearTimeout(p.ack);
+    }
+    this.panels.clear();
+    this.edit = null;
+  }
+
+  found() {
+    return Object.keys(this._hass.services.esphome || {})
+      .filter((s) => s.endsWith("_controlos_get"))
+      .map((s) => s.slice(0, -"_controlos_get".length))
+      .sort();
+  }
+
+  hasAction(id) {
+    return Boolean(this._hass?.services?.esphome?.[`${id}_controlos_action`]);
+  }
+  hasNotify(id) {
+    return Boolean(this._hass?.services?.esphome?.[`${id}_notify`]);
+  }
+
+  discover() {
+    const ids = this.found();
+    for (const id of [...this.panels.keys()]) if (!ids.includes(id)) this.panels.delete(id);
+    const keep = new Map(ids.map((id) => [id, this.panels.get(id) || { state: "waiting", sending: false }]));
+    this.panels = keep;
+    ids.forEach((id) => {
+      if (!keep.get(id).cfg) this.ask(id);
+    });
+    this.render();
+  }
+
+  ask(id) {
+    const p = this.panels.get(id);
+    if (!p) return;
+    clearTimeout(p.timer);
+    if (!p.cfg) {
+      p.timer = setTimeout(() => {
+        p.state = "offline";
+        this.render();
+      }, 5000);
+    }
+    this._hass.callService("esphome", `${id}_controlos_get`, {}).catch(() => {
+      p.state = "offline";
+      this.render();
+    });
+  }
+
+  report(event) {
+    const id = String(event.data.panel).replace(/-/g, "_");
+    const p = this.panels.get(id);
+    if (!p) return;
+    let raw;
+    try {
+      raw = JSON.parse(event.data.config);
+    } catch {
+      return;
+    }
+    const cfg = normalizeCfg(raw);
+    const wasSending = p.sending;
+    clearTimeout(p.timer);
+    clearTimeout(p.ack);
+    Object.assign(p, { cfg, state: "online", sending: false, deviceId: event.data.device_id });
+    if (this.edit && this.edit.id === id && wasSending) {
+      // Sync confirmed state back into the editor if nothing new was edited since send
+      this.edit.cfg = structuredClone(cfg);
+    }
+    if (wasSending) this.toast(this.t("saved"));
+    if (this.pending[id]) {
+      const patch = this.pending[id];
+      delete this.pending[id];
+      this.store();
+      this.send(id, patch);
+      return;
+    }
+    this.render();
+  }
+
+  store() {
+    localStorage.setItem("controlos-pending", JSON.stringify(this.pending));
+  }
+
+  mergePatch(a, b) {
+    const out = { ...a, ...b };
+    for (const k of ["night", "wx", "update", "devices"]) {
+      if (a?.[k] && b?.[k]) out[k] = { ...a[k], ...b[k] };
+    }
+    return out;
+  }
+
+  async send(id, patch) {
+    const p = this.panels.get(id);
+    if (!p) return;
+    const queue = () => {
+      this.pending[id] = this.mergePatch(this.pending[id] || {}, patch);
+      p.state = "offline";
+      p.sending = false;
+      this.store();
+      this.toast(this.t("queuedToast"));
+      this.render();
+    };
+    if (p.state === "offline") {
+      queue();
+      return this.ask(id);
+    }
+    p.sending = true;
+    this.render();
+    clearTimeout(p.ack);
+    p.ack = setTimeout(queue, 8000);
+    try {
+      await this._hass.callService("esphome", `${id}_controlos_set`, { payload: JSON.stringify(patch) });
+    } catch {
+      clearTimeout(p.ack);
+      queue();
+    }
+  }
+
+  async sendAction(id, action) {
+    if (!this.hasAction(id)) return this.toast(this.t("updateOldPanel"));
+    try {
+      await this._hass.callService("esphome", `${id}_controlos_action`, { action });
+      this.toast(this.t("actionSent"));
+    } catch {
+      this.toast(this.t("failed"));
+    }
+  }
+
+  async sendNotification(ids, note) {
+    const title = (note.title || "").trim();
+    const message = (note.message || "").trim();
+    if (!title && !message) return;
+    let ok = 0;
+    for (const id of ids) {
+      if (!this.hasNotify(id)) continue;
+      try {
+        await this._hass.callService("esphome", `${id}_notify`, {
+          title: title || "ControlOS",
+          message,
+          urgent: Boolean(note.urgent),
+        });
+        ok++;
+      } catch {
+        // continue with remaining screens
+      }
+    }
+    this.toast(ok ? this.t("notifSent") : this.t("failed"));
+  }
+
+  t(key) {
+    return T[this._hass?.language === "he" ? "he" : "en"][key];
+  }
+  nameOf(id) {
+    const p = this.panels.get(id);
+    const dev = p?.deviceId && this._hass.devices && this._hass.devices[p.deviceId];
+    return (dev && (dev.name_by_user || dev.name)) || (p?.cfg && p.cfg.friendly) || id;
+  }
+  stateOf(entity) {
+    return entity ? this._hass.states[entity] : undefined;
+  }
+  friendly(entity) {
+    return this.stateOf(entity)?.attributes?.friendly_name || entity;
+  }
+  weatherEntity() {
+    return Object.keys(this._hass.states || {}).find((e) => e.startsWith("weather."));
+  }
+
+  // Only entities a preview shows, so unrelated HA updates don't force redraws
+  signature() {
+    const h = this._hass;
+    const ids = ["sun.sun"];
+    const wx = this.weatherEntity();
+    if (wx) ids.push(wx);
+    for (const p of this.panels.values()) {
+      if (!p.cfg) continue;
+      ids.push(...Object.values(p.cfg.devices || {}), ...p.cfg.tiles.map((t) => t.sensor));
+    }
+    return [h.language, h.themes?.darkMode, ...ids.map((e) => h.states[e]?.last_updated)].join();
+  }
+
+  statusMeta(id, p) {
+    if (!p) return { cls: "", text: this.t("offline") };
+    if (this.pending[id]) return { cls: "busy", text: this.t("queued") };
+    if (p.sending) return { cls: "busy", text: this.t("sending") };
+    if (p.state === "online") return { cls: "ok", text: p.cfg?.awake === false ? this.t("asleep") : this.t("online") };
+    if (p.state === "waiting") return { cls: "busy", text: this.t("waiting") };
+    return { cls: "", text: this.t("offline") };
+  }
+
+  // ---- live Home preview
+  values(cfg, tile) {
+    const d = cfg.devices || {};
+    const st = (e) => this.stateOf(e);
+    const attr = (e, a) => st(e)?.attributes?.[a];
+    const label = tile.name || this.t("apps")[tile.app];
+    switch (tile.app) {
+      case 0: {
+        const v = attr(d.climate, "temperature");
+        return [v != null ? `${v}°` : "", label];
+      }
+      case 1: {
+        const ls = st(d.light);
+        const v = attr(d.light, "brightness");
+        if (v != null) return [`${Math.round(v / 2.55)}%`, label];
+        if (ls?.state === "on" || ls?.state === "off") return [this.t(ls.state === "on" ? "on" : "offw"), label];
+        return ["", label];
+      }
+      case 2: {
+        const v = attr(d.media, "media_title");
+        return [v || "", v ? attr(d.media, "media_artist") || "" : label];
+      }
+      case 3:
+        return [st(d.mail)?.state ?? "", label];
+      case 4: {
+        const v = attr(d.blinds, "current_position");
+        return [v != null ? `${v}%` : "", label];
+      }
+      case 5: {
+        const count = (cfg.scenes || []).filter((s) => s.entity).length;
+        return [count ? String(count) : "", label];
+      }
+      case 6: {
+        const w = st(this.weatherEntity());
+        const temp = w?.attributes?.temperature;
+        return [temp != null ? `${Math.round(temp)}°` : "", label];
+      }
+      case 7: {
+        const s = st(tile.sensor);
+        return [
+          s ? `${s.state}${s.attributes.unit_of_measurement || ""}` : "",
+          tile.name || (tile.sensor ? this.friendly(tile.sensor) : label),
+        ];
+      }
+      case 9: {
+        const b = st(d.boiler);
+        if (b?.state === "on") {
+          const left = st(d.boiler_time)?.state;
+          return [left && left !== "unknown" && left !== "unavailable" ? left : this.t("on"), label];
+        }
+        return [b ? this.t("offw") : "", label];
+      }
+      case 10: {
+        const gs = st(d.gate);
+        const pos = attr(d.gate, "current_position");
+        if (pos != null) return [`${pos}%`, label];
+        const map = { open: "open", closed: "closed", opening: "opening", closing: "closing", on: "open", off: "closed" };
+        return [gs && map[gs.state] ? this.t(map[gs.state]) : "", label];
+      }
+      default:
+        return ["", label];
+    }
+  }
+
+  skyClass(cfg, light) {
+    const sun = this._hass?.states?.["sun.sun"];
+    const elev = sun?.attributes?.elevation;
+    const themeCls = light ? "light-theme" : "";
+    if (!cfg.sky) return `plain ${themeCls}`;
+    if (typeof elev === "number") {
+      if (elev > 8) return `sky-day ${themeCls}`;
+      if (elev > -6) return `sky-dusk ${themeCls}`;
+      return themeCls;
+    }
+    const h = new Date().getHours();
+    if (h >= 7 && h < 18) return `sky-day ${themeCls}`;
+    if ((h >= 5 && h < 7) || (h >= 18 && h < 20)) return `sky-dusk ${themeCls}`;
+    return themeCls;
+  }
+
+  screen(cfg, sel = -1) {
+    const he = cfg.he;
+    const light = cfg.theme === "light" || (cfg.theme === "auto" && this._hass.states["sun.sun"]?.state !== "below_horizon");
+    const g = geo(cfg.grid, cfg.nav);
+    const now = new Date();
+    const left = (x, w) => (he ? 480 - x - w : x);
+    const tiles = cfg.tiles
+      .map((t, i) => {
+        if (!t.at || t.app === 8) return "";
+        const q = decode(t.at);
+        const [big, small] = this.values(cfg, t);
+        const hue = HUE[t.app] || HUE[0];
+        const w = g.w(q.w);
+        const h = g.h(q.h);
+        const roomy = h >= 100;
+        return (
+          `<div class="tile${i === sel ? " sel" : ""}" data-tile="${i}" style="left:${left(g.x(q.c), w)}px;top:${g.y(q.r)}px;width:${w}px;height:${h}px;background:${hue[light ? 1 : 0]};color:${hue[2]}">` +
+          (roomy || !big ? icon(t.app, 24) : "") +
+          (big ? `<b dir="auto" class="${big.length > 6 ? "long" : ""}">${esc(big)}</b>` : "") +
+          (small && (roomy || !big || w > 150) ? `<span dir="auto">${esc(small)}</span>` : "") +
+          (i === sel ? `<i class="handle" data-handle="${i}"></i>` : "") +
+          `</div>`
+        );
+      })
+      .join("");
+    let cells = "";
+    if (this.edit && sel > -2) {
+      for (let r = 0; r < g.rows; r++) {
+        for (let c = 0; c < g.cols; c++) {
+          if (fits(cfg, { c, r, w: 1, h: 1 }, [])) {
+            cells += `<button class="cell" data-act="add" data-c="${c}" data-r="${r}" aria-label="+" style="left:${left(g.x(c), g.cw)}px;top:${g.y(r)}px;width:${g.cw}px;height:${g.ch}px">+</button>`;
+          }
+        }
+      }
+    }
+    const navIcons = (he ? [...NAV_ICONS].reverse() : NAV_ICONS).map((p) => svg(p, 22)).join("");
+    return (
+      `<div class="screen${he ? " rtl" : ""} ${this.skyClass(cfg, light)}${g.top < 192 ? " small" : ""}">` +
+      `<div class="clock">${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}</div>` +
+      tiles +
+      cells +
+      (cfg.nav ? `<div class="navbar">${navIcons}</div>` : "") +
+      `</div>`
+    );
+  }
+
+  // ---- reusable controls
+  choice(label, key, options, current, scope = "") {
+    return (
+      `<div class="field"><p class="low">${label}</p><div class="row">` +
+      options
+        .map(
+          ([v, text]) =>
+            `<button class="${current === v ? "solid" : ""}" aria-pressed="${current === v}" data-act="set" data-key="${key}" data-scope="${scope}" data-v='${JSON.stringify(v)}'>${text}</button>`
+        )
+        .join("") +
+      `</div></div>`
+    );
+  }
+
+  // Searchable entity/service picker (replaces huge native <select> menus)
+  candidatesFor(domains) {
+    if (domains.includes("__notify_phone__")) {
+      return Object.keys(this._hass.services?.notify || {})
+        .filter((s) => s.startsWith("mobile_app_"))
+        .sort()
+        .map((s) => ({ id: `notify.${s}`, label: s.replace(/^mobile_app_/, "").replace(/_/g, " ") }));
+    }
+    return Object.keys(this._hass.states || {})
+      .filter((e) => domains.includes(e.split(".")[0]))
+      .map((e) => ({ id: e, label: this.friendly(e) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  entityPicker(label, pickerKey, domains, current, kind, extraKey = "") {
+    const open = this.picker?.key === pickerKey;
+    const q = open ? (this.picker.q || "").toLowerCase() : "";
+    const curLabel = current
+      ? domains.includes("__notify_phone__")
+        ? current.replace(/^notify\.mobile_app_/, "").replace(/_/g, " ")
+        : this.friendly(current)
+      : this.t("notChosen");
+    let pop = "";
+    if (open) {
+      const list = this.candidatesFor(domains);
+      if (current && !list.some((x) => x.id === current)) list.unshift({ id: current, label: curLabel });
+      const filtered = q
+        ? list.filter((x) => x.label.toLowerCase().includes(q) || x.id.toLowerCase().includes(q))
+        : list;
+      const items = [
+        `<button class="picker-item${!current ? " on" : ""}" data-act="pickval" data-kind="${kind}" data-key="${extraKey}" data-val=""><span>${this.t("notChosen")}</span></button>`,
+        ...filtered
+          .slice(0, 80)
+          .map(
+            (x) =>
+              `<button class="picker-item${x.id === current ? " on" : ""}" data-act="pickval" data-kind="${kind}" data-key="${extraKey}" data-val="${esc(x.id)}"><span>${esc(x.label)}</span><small>${esc(x.id)}</small></button>`
+          ),
+      ];
+      pop =
+        `<div class="picker-pop">` +
+        `<input type="text" placeholder="${this.t("search")}" value="${esc(this.picker.q || "")}" data-input="pickerq" autocomplete="off">` +
+        `<div class="picker-list">${filtered.length || !q ? items.join("") : `<p class="low" style="padding:8px">${this.t("noMatch")}</p>`}</div>` +
+        `</div>`;
+    }
+    const warn = current && current.length > 63 ? `<p class="warn">${this.t("tooLong")}</p>` : "";
+    return (
+      `<div class="field picker"><p class="low">${label}</p>` +
+      `<button class="picker-btn" data-act="togglepicker" data-pkey="${esc(pickerKey)}"><span class="p-val">${esc(curLabel)}</span><span>${open ? "▴" : "▾"}</span></button>` +
+      pop +
+      warn +
+      `</div>`
+    );
+  }
+
+  displaySettings(values, isBulk) {
+    const onoff = [[true, this.t("on")], [false, this.t("offw")]];
+    const night = values.night || {};
+    let out =
+      this.choice(this.t("theme"), "theme", [["dark", this.t("dark")], ["light", this.t("light")], ["auto", this.t("auto")]], values.theme) +
+      this.choice(this.t("lang"), "he", [[true, "עברית"], [false, "English"]], values.he) +
+      `<label class="field"><p class="low">${this.t("brightness")} ${values.brightness != null ? values.brightness + "%" : ""}</p><input type="range" min="5" max="100" value="${values.brightness ?? 100}" data-change="brightness"></label>` +
+      this.choice(this.t("sky"), "sky", onoff, values.sky) +
+      this.choice(this.t("nav"), "nav", onoff, values.nav);
+
+    out += `<div class="section"><h3>${this.t("nightSection")}</h3>` + this.choice(this.t("nightDim"), "on", onoff, night.on, "night");
+    if (!isBulk || night.on !== false) {
+      out +=
+        `<label class="field"><p class="low">${this.t("nightLevel")} ${night.level != null ? night.level + "%" : ""}</p><input type="range" min="5" max="60" value="${night.level ?? 10}" data-change="night_level"></label>` +
+        this.choice(this.t("nightFrom"), "from", NIGHT_FROM.map((h) => [h, `${h}:00`]), night.from, "night") +
+        this.choice(this.t("morningFrom"), "morning", MORNING_FROM.map((h) => [h, `${h}:00`]), night.morning, "night") +
+        `<p class="low">${this.t("nightNote")}</p>`;
+    }
+    out += `</div>`;
+
+    if (!isBulk) {
+      out +=
+        `<div class="section">` +
+        this.choice(this.t("boilerLook"), "boiler_ring", [[false, this.t("draining")], [true, this.t("ring")]], values.boiler_ring) +
+        this.choice(this.t("lightMode"), "light_switch_mode", [[false, this.t("bulb")], [true, this.t("wallSwitch")]], values.light_switch_mode) +
+        `</div>`;
+    }
+    return out;
+  }
+
+  sleepSettings(values, isBulk) {
+    const d = (s) => (s === 0 ? this.t("never") : s < 60 ? `${s} ${this.t("sec")}` : `${s / 60} ${this.t("min")}`);
+    let out =
+      this.choice(this.t("saver"), "saver", [30, 60, 300, 0].map((s) => [s, d(s)]), values.saver) +
+      this.choice(this.t("off"), "off", [60, 120, 600, 0].map((s) => [s, d(s)]), values.off);
+    if (!isBulk) {
+      out +=
+        this.choice(this.t("underClock"), "saver_widget", [[1, this.t("music")], [0, this.t("weather")], [2, this.t("auto")]], values.saver_widget) +
+        this.choice(this.t("redClock"), "night_clock", [[0, this.t("offw")], [1, this.t("afterSunset")], [2, this.t("h22to6")]], values.night_clock);
+    }
+    return out;
+  }
+
+  // ---- wall of screens
+  wall() {
+    const cards = [...this.panels]
+      .map(([id, p]) => {
+        const on = this.chosen.has(id);
+        const st = this.statusMeta(id, p);
+        const ver = p.cfg?.version ? `<span class="badge${p.cfg.update?.available ? " upd" : ""}">${esc(p.cfg.version)}${p.cfg.update?.available ? " ↑" : ""}</span>` : "";
+        return (
+          `<section class="card${on ? " on" : ""}">` +
+          `<div class="card-top"><label><input type="checkbox" data-change="choose" data-id="${id}" ${on ? "checked" : ""}><span>${esc(this.nameOf(id))}</span></label>${ver}</div>` +
+          `<div class="fit">${p.cfg ? this.screen(p.cfg, -2) : ""}</div>` +
+          `<div class="foot"><p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p><button data-act="edit" data-id="${id}" ${p.cfg ? "" : "disabled"}>${this.t("edit")}</button></div>` +
+          `</section>`
+        );
+      })
+      .join("");
+
+    const readyIds = [...this.panels].filter(([, p]) => p.cfg).map(([id]) => id);
+    const chosen = [...this.chosen].filter((id) => this.panels.get(id)?.cfg);
+
+    const agree = (getter) => {
+      const vals = chosen.map((id) => getter(this.panels.get(id).cfg));
+      return vals.every((v) => v === vals[0]) ? vals[0] : undefined;
+    };
+    const common = {
+      theme: this.bulk.theme ?? agree((c) => c.theme),
+      he: this.bulk.he ?? agree((c) => c.he),
+      brightness: this.bulk.brightness ?? agree((c) => c.brightness),
+      sky: this.bulk.sky ?? agree((c) => c.sky),
+      nav: this.bulk.nav ?? agree((c) => c.nav),
+      saver: this.bulk.saver ?? agree((c) => c.saver),
+      off: this.bulk.off ?? agree((c) => c.off),
+      night: {
+        on: this.bulk.night?.on ?? agree((c) => c.night.on),
+        level: this.bulk.night?.level ?? agree((c) => c.night.level),
+        from: this.bulk.night?.from ?? agree((c) => c.night.from),
+        morning: this.bulk.night?.morning ?? agree((c) => c.night.morning),
+      },
+      update: {
+        channel: this.bulk.update?.channel ?? agree((c) => c.update.channel),
+        auto: this.bulk.update?.auto ?? agree((c) => c.update.auto),
+      },
+    };
+    const anyChannels = chosen.some((id) => this.panels.get(id).cfg.channels);
+    const anyActions = chosen.some((id) => this.hasAction(id));
+    const anyNotify = chosen.some((id) => this.hasNotify(id));
+    const bulkDirty = Object.keys(this.bulk).length > 0;
+    const copySrc = this.bulkCopyFrom && this.panels.get(this.bulkCopyFrom)?.cfg ? this.bulkCopyFrom : chosen[0] || "";
+
+    let side;
+    if (chosen.length) {
+      const copyBox =
+        readyIds.length > 1
+          ? `<div class="section"><label class="field"><p class="low">${this.t("copyFrom")}</p>` +
+            `<select data-change="bulkcopyfrom">${readyIds.map((id) => `<option value="${id}" ${id === copySrc ? "selected" : ""}>${esc(this.nameOf(id))}</option>`).join("")}</select></label>` +
+            `<button data-act="copyhome" data-id="${copySrc}">${this.t("copyBtn")}</button></div>`
+          : "";
+      const updBox = anyChannels
+        ? `<div class="section"><h3>${this.t("updates")}</h3>` +
+          this.choice(this.t("channel"), "channel", [[0, this.t("stable")], [1, this.t("devChan")]], common.update.channel, "update") +
+          this.choice(this.t("autoUpdate"), "auto", [[true, this.t("on")], [false, this.t("offw")]], common.update.auto, "update") +
+          `</div>`
+        : "";
+      const actBox = anyActions
+        ? `<div class="section"><h3>${this.t("bulkActions")}</h3><div class="actions-grid">` +
+          `<button data-act="bulkaction" data-cmd="wake">${this.t("wake")}</button>` +
+          `<button data-act="bulkaction" data-cmd="sleep">${this.t("sleepNow")}</button>` +
+          `<button data-act="bulkaction" data-cmd="identify">${this.t("identify")}</button>` +
+          (anyChannels ? `<button data-act="bulkaction" data-cmd="check_update">${this.t("checkNow")}</button>` : "") +
+          `<button class="${this.confirmKey === "bulk_restart" ? "danger" : ""}" data-act="bulkaction" data-cmd="restart">${this.t(this.confirmKey === "bulk_restart" ? "confirmRestart" : "restart")}</button>` +
+          `</div></div>`
+        : "";
+      const notifyBox = anyNotify
+        ? `<div class="section"><h3>${this.t("notifyHead")}</h3>` +
+          `<input type="text" placeholder="${this.t("notifyTitle")}" value="${esc(this.bulkNotify.title)}" data-input="bntitle">` +
+          `<textarea placeholder="${this.t("notifyMsg")}" data-input="bnmsg">${esc(this.bulkNotify.message)}</textarea>` +
+          `<label class="checkrow"><input type="checkbox" data-change="bnurgent" ${this.bulkNotify.urgent ? "checked" : ""}><span>${this.t("notifyUrgent")}</span></label>` +
+          `<button data-act="bulknotify" ${this.bulkNotify.title || this.bulkNotify.message ? "" : "disabled"}>${this.t("notifySend")}</button></div>`
+        : "";
+      side =
+        `<div class="section"><div class="foot"><h2>${this.t("change")(chosen.length)}</h2><button class="ghostbtn" data-act="clearsel">${this.t("clearSel")}</button></div>` +
+        `<p class="low">${chosen.map((id) => esc(this.nameOf(id))).join(", ")}</p>` +
+        `<button class="solid" data-act="sendbulk" ${bulkDirty ? "" : "disabled"}>${this.t("send")(chosen.length)}</button></div>` +
+        `<div class="section">${this.displaySettings(common, true)}${this.sleepSettings(common, true)}</div>` +
+        copyBox +
+        updBox +
+        actBox +
+        notifyBox;
+    } else {
+      side = `<p class="low">${this.t("pick")}</p>`;
+    }
+
+    return (
+      `<main><div class="head">${this.menu()}<h1>${this.t("all")}</h1>` +
+      (readyIds.length > 1 ? `<button class="ghostbtn" data-act="selectall">${this.t("selectAll")}</button>` : "") +
+      `<button class="ghostbtn" data-act="refresh">${this.t("refresh")}</button></div>` +
+      (this.panels.size ? `<div class="cards">${cards}</div>` : `<p class="low">${this.t("none")}</p>`) +
+      `</main>${this.panels.size ? `<aside>${side}</aside>` : ""}`
+    );
+  }
+
+  menu() {
+    return this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : "";
+  }
+
+  // ---- single-screen editor
+  editor() {
+    const { id, cfg, tab, sel, notify } = this.edit;
+    const p = this.panels.get(id);
+    const tile = cfg.tiles[sel];
+    const st = this.statusMeta(id, p);
+    const tabs = ["home", "display", "sleep", "devices", "control"]
+      .map((k) => `<button class="${tab === k ? "solid" : ""}" data-act="tab" data-tab="${k}">${this.t(k)}</button>`)
+      .join("");
+    const others = [...this.panels].filter(([o, q]) => o !== id && q.cfg);
+    let side = "";
+
+    if (tab === "home") {
+      side =
+        `<div class="field"><p class="low">${this.t("grid")}</p><div class="row">` +
+        GRIDS.map(([c, r], k) => `<button class="${cfg.grid === k ? "solid" : ""}" dir="ltr" data-act="grid" data-v="${k}">${c}×${r}</button>`).join("") +
+        `</div></div>`;
+      if (tile && tile.app !== 8 && tile.at) {
+        side +=
+          `<div class="section"><h2>${this.t("tile")}</h2><div class="chips">` +
+          APPS.map(
+            (a) =>
+              `<button class="${tile.app === a ? "on" : ""}" data-act="app" data-v="${a}" style="background:${HUE[a][1]};color:${HUE[a][2]}">${icon(a, 20)}${this.t("apps")[a]}</button>`
+          ).join("") +
+          `</div>` +
+          `<label class="field"><p class="low">${this.t("name")}</p><input type="text" maxlength="24" value="${esc(tile.name)}" data-input="tilename" data-change="redraw"></label>` +
+          (tile.app === 7
+            ? this.entityPicker(this.t("sensor"), `sensor:${sel}`, ["sensor", "binary_sensor"], tile.sensor, "sensor") + `<p class="low">${this.t("restartNote")}</p>`
+            : "") +
+          `<button data-act="remove">${this.t("remove")}</button></div>`;
+      } else {
+        side += `<p class="low">${this.t("nosel")}</p>`;
+      }
+      if (others.length) {
+        side +=
+          `<div class="section"><label class="field"><p class="low">${this.t("copyTo")}</p>` +
+          `<select data-change="copyto"><option value="">—</option>${others.map(([o]) => `<option value="${o}">${esc(this.nameOf(o))}</option>`).join("")}</select></label></div>`;
+      }
+    } else if (tab === "display") {
+      side = this.displaySettings(cfg, false);
+    } else if (tab === "sleep") {
+      side = this.sleepSettings(cfg, false);
+    } else if (tab === "devices") {
+      side =
+        `<div class="section">` +
+        Object.keys(PICK_DOMAINS)
+          .map((k) => this.entityPicker(this.t("dev")[k], `dev:${k}`, PICK_DOMAINS[k], cfg.devices[k], "dev", k))
+          .join("") +
+        `<p class="low">${this.t("restartNote")}</p></div>` +
+        `<div class="section"><h3>${this.t("scenes")}</h3>` +
+        cfg.scenes
+          .map(
+            (sc, idx) =>
+              `<div class="scene-box">` +
+              this.entityPicker(this.t("sceneSlot")(idx + 1), `scene:${idx}`, ["scene"], sc.entity, "scene", String(idx)) +
+              `<input type="text" maxlength="24" placeholder="${this.t("sceneName")}" value="${esc(sc.name)}" data-input="scenename" data-idx="${idx}">` +
+              `</div>`
+          )
+          .join("") +
+        `</div>` +
+        `<div class="section"><h3>${this.t("wxAlerts")}</h3><div class="wx-grid">` +
+        [
+          ["rain", "wxRain"],
+          ["heat", "wxHeat"],
+          ["storm", "wxStorm"],
+          ["frost", "wxFrost"],
+        ]
+          .map(
+            ([k, lbl]) =>
+              `<button class="${cfg.wx[k] ? "solid" : ""}" aria-pressed="${cfg.wx[k]}" data-act="togglewx" data-key="${k}">${this.t(lbl)}</button>`
+          )
+          .join("") +
+        `</div></div>`;
+    } else if (tab === "control") {
+      const canAct = this.hasAction(id);
+      const rk = `restart:${id}`;
+      const ik = `install:${id}`;
+      const he = this._hass.language === "he";
+      const upd = cfg.update;
+      const notes = parseNotes(upd.summary, he);
+
+      side = `<div class="section"><h3>${this.t("quickActions")}</h3>`;
+      if (canAct) {
+        side +=
+          `<div class="actions-grid">` +
+          `<button data-act="action" data-cmd="identify">${this.t("identify")}</button>` +
+          `<button data-act="action" data-cmd="wake">${this.t("wake")}</button>` +
+          `<button data-act="action" data-cmd="sleep">${this.t("sleepNow")}</button>` +
+          `<button class="${this.confirmKey === rk ? "danger" : ""}" data-act="action" data-cmd="restart">${this.t(this.confirmKey === rk ? "confirmRestart" : "restart")}</button>` +
+          `</div>`;
+      } else {
+        side += `<p class="low">${this.t("updateOldPanel")}</p>`;
+      }
+      side += `</div>`;
+
+      if (this.hasNotify(id)) {
+        side +=
+          `<div class="section"><h3>${this.t("notifyHead")}</h3>` +
+          `<input type="text" placeholder="${this.t("notifyTitle")}" value="${esc(notify.title)}" data-input="ntitle">` +
+          `<textarea placeholder="${this.t("notifyMsg")}" data-input="nmsg">${esc(notify.message)}</textarea>` +
+          `<label class="checkrow"><input type="checkbox" data-change="nurgent" ${notify.urgent ? "checked" : ""}><span>${this.t("notifyUrgent")}</span></label>` +
+          `<button class="solid" data-act="sendnotify" ${notify.title || notify.message ? "" : "disabled"}>${this.t("notifySend")}</button></div>`;
+      }
+
+      const updStatus = upd.checking
+        ? this.t("checking")
+        : upd.available
+          ? this.t("updateReady")(upd.version)
+          : upd.failed
+            ? this.t("checkFailed")
+            : cfg.channels
+              ? this.t("upToDate")
+              : this.t("localBuild");
+
+      side +=
+        `<div class="section"><h3>${this.t("updates")}</h3><div class="upd-card">` +
+        `<div class="foot"><span class="low">${this.t("installed")}</span><span class="badge">${esc(cfg.version || "dev")}</span></div>` +
+        `<p style="margin:0;font-weight:600">${esc(updStatus)}</p>` +
+        (upd.available && notes.length ? `<ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "");
+
+      if (cfg.channels) {
+        side +=
+          this.choice(this.t("channel"), "channel", [[0, this.t("stable")], [1, this.t("devChan")]], upd.channel, "update") +
+          this.choice(this.t("autoUpdate"), "auto", [[true, this.t("on")], [false, this.t("offw")]], upd.auto, "update") +
+          `<div class="row">` +
+          `<button data-act="action" data-cmd="check_update" ${canAct && !upd.checking ? "" : "disabled"}>${this.t("checkNow")}</button>` +
+          (upd.available
+            ? `<button class="${this.confirmKey === ik ? "danger" : "accent"}" data-act="action" data-cmd="install_update" ${canAct ? "" : "disabled"}>${this.t(this.confirmKey === ik ? "confirmInstall" : "installNow")}</button>`
+            : "") +
+          `</div>`;
+      }
+      side += `</div></div>`;
+    }
+
+    const dirty = Object.keys(this.diff()).length > 0;
+    return (
+      `<main><div class="head">${this.menu()}<button data-act="back">${this.t("back")}</button><h1>${esc(this.nameOf(id))}</h1>` +
+      (cfg.version ? `<span class="badge${cfg.update?.available ? " upd" : ""}">${esc(cfg.version)}</span>` : "") +
+      `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p></div>` +
+      `<div class="tabs">${tabs}</div>` +
+      `<div class="stage"><div class="fit">${this.screen(cfg, tab === "home" ? sel : -2)}</div></div>` +
+      (tab === "home" ? `<p class="low">${this.t("hint")}</p>` : "") +
+      `<div class="row"><button data-act="discard" ${dirty ? "" : "disabled"}>${this.t("discard")}</button>` +
+      `<button class="solid" data-act="sendone" ${dirty ? "" : "disabled"}>${this.t("sendOne")}</button></div></main>` +
+      `<aside>${side}</aside>`
+    );
+  }
+
+  // What the draft changed relative to the panel's last confirmed config
+  diff() {
+    const { id, cfg } = this.edit;
+    const old = this.panels.get(id).cfg;
+    const patch = {};
+    for (const key of ["grid", "theme", "he", "brightness", "sky", "nav", "saver", "off", "saver_widget", "night_clock", "boiler_ring", "light_switch_mode"]) {
+      if (cfg[key] !== old[key]) patch[key] = cfg[key];
+    }
+    const subDiff = (group, keys) => {
+      const part = {};
+      for (const k of keys) if (cfg[group][k] !== old[group][k]) part[k] = cfg[group][k];
+      if (Object.keys(part).length) patch[group] = part;
+    };
+    subDiff("night", ["on", "level", "from", "morning"]);
+    subDiff("wx", ["rain", "heat", "storm", "frost"]);
+    subDiff("update", ["channel", "auto"]);
+    const homeSig = (c) => JSON.stringify(c.tiles.map((t) => [t.app, t.size, (t.name || "").trim(), t.sensor]));
+    if (homeSig(cfg) !== homeSig(old)) patch.tiles = this.tilesOf(cfg);
+    const normScenes = (c) => c.scenes.map(({ entity, name }) => ({ entity, name: (name || "").trim() }));
+    if (JSON.stringify(normScenes(cfg)) !== JSON.stringify(normScenes(old))) patch.scenes = normScenes(cfg);
+    const picks = Object.fromEntries(Object.entries(cfg.devices).filter(([k, v]) => v !== old.devices[k]));
+    if (Object.keys(picks).length) patch.devices = picks;
+    return patch;
+  }
+
+  tilesOf(cfg) {
+    return cfg.tiles.map(({ app, size, name, sensor }) => ({ app, size, name: (name || "").trim(), sensor }));
+  }
+
+  toast(text) {
+    this._toast = text;
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      this._toast = "";
+      this.render();
+    }, 2600);
+    this.render();
+  }
+
+  render() {
+    if (!this._hass || this._drag || !this._unsub) return;
+    if (this.edit && !this.panels.get(this.edit.id)?.cfg) this.edit = null;
+    const active = this.shadowRoot.activeElement;
+    if (active && (active.tagName === "SELECT" || active.tagName === "TEXTAREA" || active.type === "text") && !this._force) return;
+    const he = this._hass.language === "he";
+    const dark = this._hass.themes?.darkMode !== false;
+    const scroll = this.scrollTop;
+    this.shadowRoot.innerHTML =
+      `<style>${CSS}</style><div class="page${dark ? "" : " lightui"}" dir="${he ? "rtl" : "ltr"}">${this.edit ? this.editor() : this.wall()}</div>` +
+      (this._toast ? `<div class="toast" role="status" dir="auto">${esc(this._toast)}</div>` : "");
+    this.scrollTop = scroll;
+    if (!this._bound) this.bind();
+  }
+
+  redraw() {
+    this._force = true;
+    this.render();
+    this._force = false;
+  }
+
+  bind() {
+    this._bound = true;
+    const root = this.shadowRoot;
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-act]");
+      if (b) this.act(b.dataset.act, b.dataset);
+    });
+    root.addEventListener("change", (e) => {
+      const el = e.target;
+      if (el.dataset.change) this.changed(el.dataset.change, el);
+    });
+    root.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el.dataset.input) this.typed(el.dataset.input, el);
+    });
+    root.addEventListener("pointerdown", (e) => this.dragStart(e));
+  }
+
+  setScoped(target, scope, key, value) {
+    if (scope) {
+      target[scope] = { ...(target[scope] || {}), [key]: value };
+    } else {
+      target[key] = value;
+    }
+  }
+
+  act(act, data) {
+    const ed = this.edit;
+    if (act !== "action" && act !== "bulkaction") this.confirmKey = "";
+    if (act === "menu") return this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
+    if (act === "refresh") {
+      for (const id of this.panels.keys()) this.ask(id);
+      return this.redraw();
+    }
+    if (act === "selectall") {
+      for (const [id, p] of this.panels) if (p.cfg) this.chosen.add(id);
+      return this.redraw();
+    }
+    if (act === "clearsel") {
+      this.chosen.clear();
+      this.bulk = {};
+      return this.redraw();
+    }
+    if (act === "edit") {
+      this.picker = null;
+      this.edit = {
+        id: data.id,
+        cfg: structuredClone(this.panels.get(data.id).cfg),
+        tab: "home",
+        sel: -1,
+        notify: { title: "", message: "", urgent: false },
+      };
+    }
+    if (act === "back") {
+      this.picker = null;
+      this.edit = null;
+    }
+    if (act === "tab") {
+      this.picker = null;
+      ed.tab = data.tab;
+    }
+    if (act === "togglepicker") {
+      this.picker = this.picker?.key === data.pkey ? null : { key: data.pkey, q: "" };
+      this.redraw();
+      if (this.picker) this.shadowRoot.querySelector('[data-input="pickerq"]')?.focus();
+      return;
+    }
+    if (act === "pickval" && ed) {
+      const val = data.val || "";
+      if (data.kind === "sensor" && ed.cfg.tiles[ed.sel]) ed.cfg.tiles[ed.sel].sensor = val;
+      if (data.kind === "dev") ed.cfg.devices[data.key] = val;
+      if (data.kind === "scene") ed.cfg.scenes[Number(data.key)].entity = val;
+      this.picker = null;
+    }
+    if (act === "togglewx" && ed) {
+      ed.cfg.wx[data.key] = !ed.cfg.wx[data.key];
+    }
+    if (act === "set") {
+      const value = JSON.parse(data.v);
+      const scope = data.scope || "";
+      if (ed) {
+        this.setScoped(ed.cfg, scope, data.key, value);
+        if (!scope && data.key === "nav") rearrange(ed.cfg);
+      } else {
+        this.setScoped(this.bulk, scope, data.key, value);
+      }
+    }
+    if (act === "grid") {
+      ed.cfg.grid = Number(data.v);
+      rearrange(ed.cfg);
+    }
+    if (act === "app") {
+      const tile = ed.cfg.tiles[ed.sel];
+      tile.app = Number(data.v);
+      if (tile.app !== 7) tile.sensor = "";
+    }
+    if (act === "add") {
+      const i = ed.cfg.tiles.findIndex((t) => t.app === 8 || !t.at);
+      if (i < 0) return;
+      Object.assign(ed.cfg.tiles[i], { app: 0, name: "", sensor: "" });
+      place(ed.cfg.tiles[i], { c: Number(data.c), r: Number(data.r), w: 1, h: 1 });
+      ed.sel = i;
+    }
+    if (act === "remove") {
+      Object.assign(ed.cfg.tiles[ed.sel], { app: 8, size: 0, at: 0, name: "", sensor: "" });
+      ed.sel = -1;
+    }
+    if (act === "discard") {
+      this.picker = null;
+      ed.cfg = structuredClone(this.panels.get(ed.id).cfg);
+      ed.sel = -1;
+    }
+    if (act === "sendone") {
+      const patch = this.diff();
+      if (!Object.keys(patch).length) return;
+      this.picker = null;
+      this.send(ed.id, patch);
+      return;
+    }
+    if (act === "sendbulk") {
+      const patch = structuredClone(this.bulk);
+      for (const id of this.chosen) if (this.panels.get(id)?.cfg) this.send(id, patch);
+      this.bulk = {};
+      return;
+    }
+    if (act === "copyhome") {
+      const from = this.panels.get(data.id)?.cfg;
+      if (from) Object.assign(this.bulk, { grid: from.grid, nav: from.nav, tiles: this.tilesOf(from) });
+    }
+    if (act === "action" && ed) {
+      const cmd = data.cmd;
+      if (cmd === "restart" || cmd === "install_update") {
+        const key = `${cmd === "restart" ? "restart" : "install"}:${ed.id}`;
+        if (this.confirmKey !== key) {
+          this.confirmKey = key;
+          return this.redraw();
+        }
+        this.confirmKey = "";
+      }
+      this.sendAction(ed.id, cmd);
+      return this.redraw();
+    }
+    if (act === "bulkaction") {
+      const cmd = data.cmd;
+      if (cmd === "restart") {
+        if (this.confirmKey !== "bulk_restart") {
+          this.confirmKey = "bulk_restart";
+          return this.redraw();
+        }
+        this.confirmKey = "";
+      }
+      for (const id of this.chosen) if (this.panels.get(id)?.cfg && this.hasAction(id)) this.sendAction(id, cmd);
+      return this.redraw();
+    }
+    if (act === "sendnotify" && ed) {
+      this.sendNotification([ed.id], ed.notify);
+      ed.notify = { title: "", message: "", urgent: false };
+      return this.redraw();
+    }
+    if (act === "bulknotify") {
+      const ids = [...this.chosen].filter((id) => this.panels.get(id)?.cfg);
+      this.sendNotification(ids, this.bulkNotify);
+      this.bulkNotify = { title: "", message: "", urgent: false };
+      return this.redraw();
+    }
+    this.redraw();
+  }
+
+  typed(what, el) {
+    const ed = this.edit;
+    if (what === "pickerq" && this.picker) {
+      this.picker.q = el.value;
+      const start = el.selectionStart;
+      this.redraw();
+      const inp = this.shadowRoot.querySelector('[data-input="pickerq"]');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(start, start);
+      }
+      return;
+    }
+    if (what === "tilename" && ed && ed.cfg.tiles[ed.sel]) {
+      ed.cfg.tiles[ed.sel].name = el.value;
+      // Update Send/Discard enabled state and preview without rebuilding active input
+      const dirty = Object.keys(this.diff()).length > 0;
+      this.shadowRoot.querySelectorAll('[data-act="sendone"],[data-act="discard"]').forEach((b) => (b.disabled = !dirty));
+      return;
+    }
+    if (what === "scenename" && ed) {
+      ed.cfg.scenes[Number(el.dataset.idx)].name = el.value;
+      const dirty = Object.keys(this.diff()).length > 0;
+      this.shadowRoot.querySelectorAll('[data-act="sendone"],[data-act="discard"]').forEach((b) => (b.disabled = !dirty));
+      return;
+    }
+    if (what === "ntitle" && ed) {
+      ed.notify.title = el.value;
+      const b = this.shadowRoot.querySelector('[data-act="sendnotify"]');
+      if (b) b.disabled = !(ed.notify.title || ed.notify.message);
+      return;
+    }
+    if (what === "nmsg" && ed) {
+      ed.notify.message = el.value;
+      const b = this.shadowRoot.querySelector('[data-act="sendnotify"]');
+      if (b) b.disabled = !(ed.notify.title || ed.notify.message);
+      return;
+    }
+    if (what === "bntitle") {
+      this.bulkNotify.title = el.value;
+      const b = this.shadowRoot.querySelector('[data-act="bulknotify"]');
+      if (b) b.disabled = !(this.bulkNotify.title || this.bulkNotify.message);
+      return;
+    }
+    if (what === "bnmsg") {
+      this.bulkNotify.message = el.value;
+      const b = this.shadowRoot.querySelector('[data-act="bulknotify"]');
+      if (b) b.disabled = !(this.bulkNotify.title || this.bulkNotify.message);
+      return;
+    }
+  }
+
+  changed(what, el) {
+    const ed = this.edit;
+    if (what === "choose") {
+      if (el.checked) this.chosen.add(el.dataset.id);
+      else this.chosen.delete(el.dataset.id);
+    }
+    if (what === "bulkcopyfrom") this.bulkCopyFrom = el.value;
+    if (what === "brightness") (ed ? ed.cfg : this.bulk).brightness = Number(el.value);
+    if (what === "night_level") {
+      this.setScoped(ed ? ed.cfg : this.bulk, "night", "level", Number(el.value));
+    }
+    if (what === "nurgent" && ed) ed.notify.urgent = el.checked;
+    if (what === "bnurgent") this.bulkNotify.urgent = el.checked;
+    if (what === "copyto" && el.value && ed) {
+      this.send(el.value, { grid: ed.cfg.grid, nav: ed.cfg.nav, tiles: this.tilesOf(ed.cfg) });
+      el.blur();
+      return;
+    }
+    setTimeout(() => this.redraw(), 0);
+  }
+
+  // Move a tile (pushing others aside, matching home.h), or resize it by its dot
+  dragStart(e) {
+    const ed = this.edit;
+    const el = e.target.closest("[data-tile]");
+    if (!ed || ed.tab !== "home" || !el || e.button > 0) return;
+    e.preventDefault();
+    const i = Number(el.dataset.tile);
+    const resize = Boolean(e.target.closest("[data-handle]"));
+    const screen = el.closest(".screen");
+    const box = screen.getBoundingClientRect();
+    const k = box.width / 480;
+    const cfg = ed.cfg;
+    const g = geo(cfg.grid, cfg.nav);
+    const from = decode(cfg.tiles[i].at);
+    const ghost = document.createElement("div");
+    let to = from;
+    let movedGeo = null;
+    let ok = true;
+    let moved = false;
+
+    const move = (ev) => {
+      const dx = (ev.clientX - e.clientX) / k;
+      const dy = (ev.clientY - e.clientY) / k;
+      if (!moved && Math.hypot(dx, dy) < 8) return;
+      if (!moved) {
+        moved = true;
+        this._drag = true;
+        screen.appendChild(ghost);
+      }
+      const dc = Math.round((cfg.he ? -dx : dx) / (g.cw + 8));
+      const dr = Math.round(dy / (g.ch + 8));
+      to = resize
+        ? { ...from, w: Math.min(Math.max(1, from.w + dc), g.cols - from.c), h: Math.min(Math.max(1, from.h + dr), g.rows - from.r) }
+        : { ...from, c: Math.min(Math.max(0, from.c + dc), g.cols - from.w), r: Math.min(Math.max(0, from.r + dr), g.rows - from.h) };
+      if (resize) {
+        movedGeo = null;
+        ok = fits(cfg, to, [i]);
+      } else {
+        movedGeo = tryMove(cfg, i, to);
+        ok = movedGeo !== null;
+      }
+      const x = g.x(to.c);
+      const w = g.w(to.w);
+      ghost.className = ok ? "ghost" : "ghost bad";
+      ghost.style.cssText = `left:${cfg.he ? 480 - x - w : x}px;top:${g.y(to.r)}px;width:${w}px;height:${g.h(to.h)}px`;
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      this._drag = false;
+      if (moved && ok) {
+        if (resize) {
+          place(cfg.tiles[i], to);
+        } else if (movedGeo) {
+          movedGeo.forEach((v, idx) => {
+            if (v && v !== cfg.tiles[idx].at) {
+              cfg.tiles[idx].at = cfg.tiles[idx].size = v;
+            }
+          });
+        }
+      }
+      ed.sel = i;
+      this.picker = null;
+      this.redraw();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }
+}
+if (!customElements.get("controlos-panels")) customElements.define("controlos-panels", ControlOsPanels);
