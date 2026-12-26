@@ -27,6 +27,10 @@ const T = {
     lang: "Language",
     saver: "Clock appears after",
     off: "Screen turns off after",
+    dimAfter: "Dim clock after",
+    sleepMode: "When screen sleeps",
+    sleepOff: "Turn off",
+    sleepDim: "Dim clock",
     underClock: "Under the clock",
     music: "Music",
     weather: "Weather",
@@ -182,8 +186,15 @@ const T = {
     timerStrip: (t) => `Timer ${t}`,
     stripMore: (n) => `, and ${n} more`,
     tapToOpen: "Tap to open",
+    rename: "Rename screen",
+    renamePlaceholder: "Screen name (e.g. Living room)",
+    save: "Save",
+    cancel: "Cancel",
+    renamed: "Name updated",
+    renameFailed: "Could not rename screen",
     screens: {
       launcher: "Home",
+      rooms: "Rooms",
       screensaver: "Clock",
       lock: "Locked",
       today: "Today",
@@ -251,6 +262,10 @@ const T = {
     lang: "שפה",
     saver: "השעון מופיע אחרי",
     off: "המסך נכבה אחרי",
+    dimAfter: "השעון מתעמעם אחרי",
+    sleepMode: "כשהמסך נרדם",
+    sleepOff: "כיבוי מסך",
+    sleepDim: "שעון עמום",
     underClock: "מתחת לשעון",
     music: "מוזיקה",
     weather: "מזג אוויר",
@@ -406,8 +421,15 @@ const T = {
     timerStrip: (t) => `טיימר ${t}`,
     stripMore: (n) => `, ועוד ${n}`,
     tapToOpen: "נגיעה לפתיחה",
+    rename: "שינוי שם המסך",
+    renamePlaceholder: "שם המסך (למשל סלון)",
+    save: "שמירה",
+    cancel: "ביטול",
+    renamed: "השם עודכן",
+    renameFailed: "לא הצלחנו לשנות את השם",
     screens: {
       launcher: "בית",
+      rooms: "חדרים",
       screensaver: "שעון",
       lock: "נעול",
       today: "היום",
@@ -498,7 +520,7 @@ const ICONS = {
 };
 const NAV_ICONS = [
   '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  ICONS[1],
+  '<path d="M13 4H6a2 2 0 0 0-2 2v14M2 20h20M13 4v16M13 4l6 2v14M10 12h.01"/>',
   ICONS[5],
   '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
 ];
@@ -511,7 +533,7 @@ const esc = (s) =>
 const APPS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10];
 const APP_SCREENS = { 0: "climate", 1: "lights", 2: "music", 3: "mail", 4: "blinds", 5: "scenes", 6: "weather", 7: "sensors", 9: "boiler", 10: "gate" };
 const NAV_SCREENS = [
-  "launcher", "screensaver", "today", "climate", "lights", "music", "weather", "blinds",
+  "launcher", "rooms", "screensaver", "today", "climate", "lights", "music", "weather", "blinds",
   "boiler", "gate", "scenes", "calendar", "lists", "timer", "settings", "diagnostics",
 ];
 const BULK_SCREENS = ["launcher", "screensaver", "today", "weather"];
@@ -586,6 +608,7 @@ const normalizeCfg = (raw) => {
   c.screen = c.screen || "";
   c.locked = Boolean(c.locked);
   c.lock_enabled = Boolean(c.lock_enabled);
+  c.saver_dim = Boolean(c.saver_dim);
   c.saver_widget = c.saver_widget ?? 1;
   c.night_clock = c.night_clock ?? 0;
   c.boiler_ring = Boolean(c.boiler_ring);
@@ -771,6 +794,13 @@ h1{font-size:25px}h2{font-size:18px}h3{font-size:14px;color:var(--low);text-tran
 .low{color:var(--low);font-size:13px;margin:0;line-height:1.4}
 .warn{color:var(--warn);font-size:12px;margin:0;line-height:1.35}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head h1{flex:1;min-width:140px}
+.title-wrap{display:flex;align-items:center;gap:6px;flex:1;min-width:140px}
+.title-wrap h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{min-height:36px;min-width:36px;padding:0;border-radius:18px;background:transparent;color:var(--low);flex:none}
+.iconbtn:hover:not(:disabled){background:var(--card2);color:var(--ink)}
+.rename-row{display:flex;align-items:center;gap:6px;flex:1;min-width:200px;flex-wrap:wrap}
+.rename-row input{flex:1;min-width:140px;min-height:38px;padding:6px 12px}
+.rename-row button{min-height:38px;padding:0 14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .card{background:var(--card);border:2px solid var(--card);border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card.on{border-color:var(--accent)}
@@ -810,6 +840,7 @@ textarea{min-height:76px;resize:vertical}
 .strip-sub{font-size:14px;opacity:.85;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip.compact{gap:10px;padding:0 14px}.strip.compact .strip-title{font-size:17px}
 .tile{position:absolute;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;overflow:hidden;text-align:center;touch-action:none;user-select:none}
+.tile.editable{cursor:grab}.tile.editable:active{cursor:grabbing}
 .tile.interactive{cursor:pointer;transition:transform .1s,filter .12s}
 .tile.interactive:hover{filter:brightness(1.06)}
 .tile.interactive:active{transform:scale(.96)}
@@ -1137,10 +1168,46 @@ class ControlOsPanels extends HTMLElement {
   t(key) {
     return T[this._hass?.language === "he" ? "he" : "en"][key];
   }
+  deviceIdOf(id) {
+    const p = this.panels.get(id);
+    if (p?.deviceId) return p.deviceId;
+    const devices = this._hass?.devices;
+    if (!devices) return "";
+    const slug = id.toLowerCase();
+    const hit = Object.values(devices).find((d) => (d.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_") === slug);
+    return hit?.id || "";
+  }
   nameOf(id) {
     const p = this.panels.get(id);
-    const dev = p?.deviceId && this._hass.devices && this._hass.devices[p.deviceId];
+    const devId = this.deviceIdOf(id);
+    const dev = devId && this._hass.devices && this._hass.devices[devId];
     return (dev && (dev.name_by_user || dev.name)) || (p?.cfg && p.cfg.friendly) || id;
+  }
+  async saveRename() {
+    const ed = this.edit;
+    if (!ed || !ed.renaming) return;
+    const devId = this.deviceIdOf(ed.id);
+    const next = (ed.renameVal || "").trim();
+    if (!devId || typeof this._hass?.callWS !== "function") {
+      ed.renaming = false;
+      this.toast(this.t("renameFailed"));
+      return this.redraw();
+    }
+    try {
+      await this._hass.callWS({
+        type: "config/device_registry/update",
+        device_id: devId,
+        name_by_user: next || null,
+      });
+      if (this._hass.devices?.[devId]) {
+        this._hass.devices[devId] = { ...this._hass.devices[devId], name_by_user: next || null };
+      }
+      ed.renaming = false;
+      this.toast(this.t("renamed"));
+    } catch {
+      this.toast(this.t("renameFailed"));
+    }
+    this.redraw();
   }
   stateOf(entity) {
     return entity ? this._hass.states[entity] : undefined;
@@ -1162,7 +1229,13 @@ class ControlOsPanels extends HTMLElement {
       if (!p.cfg) continue;
       ids.push(...Object.values(p.cfg.devices || {}), ...p.cfg.tiles.map((t) => t.sensor));
     }
-    return [h.language, h.themes?.darkMode, h.themes?.theme, ...ids.map((e) => h.states[e]?.last_updated)].join();
+    return [
+      h.language,
+      h.themes?.darkMode,
+      h.themes?.theme,
+      ...[...this.panels.keys()].map((id) => this.nameOf(id)),
+      ...ids.map((e) => h.states[e]?.last_updated),
+    ].join();
   }
 
   isDarkUi() {
@@ -1404,7 +1477,7 @@ class ControlOsPanels extends HTMLElement {
         const roomy = h >= 100;
         const inter = interactive && panelId ? ` data-act="walltile" data-panel="${panelId}"` : "";
         return (
-          `<div class="tile${i === sel ? " sel" : ""}${interactive && panelId ? " interactive" : ""}" data-tile="${i}"${inter} style="left:${left(g.x(q.c), w)}px;top:${g.y(q.r)}px;width:${w}px;height:${h}px;background:${hue[light ? 1 : 0]};color:${hue[2]}">` +
+          `<div class="tile${i === sel ? " sel" : ""}${editingHome ? " editable" : ""}${interactive && panelId ? " interactive" : ""}" data-tile="${i}"${inter} style="left:${left(g.x(q.c), w)}px;top:${g.y(q.r)}px;width:${w}px;height:${h}px;background:${hue[light ? 1 : 0]};color:${hue[2]}">` +
           (roomy || !big ? icon(t.app, 24) : "") +
           (big ? `<b dir="auto" class="${big.length > 6 ? "long" : ""}">${esc(big)}</b>` : "") +
           (small && (roomy || !big || w > 150) ? `<span dir="auto">${esc(small)}</span>` : "") +
@@ -1538,7 +1611,8 @@ class ControlOsPanels extends HTMLElement {
     const d = (s) => (s === 0 ? this.t("never") : s < 60 ? `${s} ${this.t("sec")}` : `${s / 60} ${this.t("min")}`);
     let out =
       this.choice(this.t("saver"), "saver", [30, 60, 300, 0].map((s) => [s, d(s)]), values.saver) +
-      this.choice(this.t("off"), "off", [60, 120, 600, 0].map((s) => [s, d(s)]), values.off);
+      this.choice(this.t("sleepMode"), "saver_dim", [[false, this.t("sleepOff")], [true, this.t("sleepDim")]], values.saver_dim) +
+      this.choice(values.saver_dim ? this.t("dimAfter") : this.t("off"), "off", [60, 120, 600, 0].map((s) => [s, d(s)]), values.off);
     if (!isBulk) {
       out +=
         this.choice(this.t("underClock"), "saver_widget", [[1, this.t("music")], [0, this.t("weather")], [2, this.t("auto")]], values.saver_widget) +
@@ -1589,6 +1663,7 @@ class ControlOsPanels extends HTMLElement {
       nav: this.bulk.nav ?? agree((c) => c.nav),
       saver: this.bulk.saver ?? agree((c) => c.saver),
       off: this.bulk.off ?? agree((c) => c.off),
+      saver_dim: this.bulk.saver_dim ?? agree((c) => c.saver_dim),
       night: {
         on: this.bulk.night?.on ?? agree((c) => c.night.on),
         level: this.bulk.night?.level ?? agree((c) => c.night.level),
@@ -1929,14 +2004,26 @@ class ControlOsPanels extends HTMLElement {
     }
 
     const dirty = Object.keys(this.diff()).length > 0;
+    const canRename = Boolean(this.deviceIdOf(id) && typeof this._hass?.callWS === "function");
+    const titleHtml = this.edit.renaming
+      ? `<div class="rename-row">` +
+        `<input type="text" maxlength="64" placeholder="${esc(this.t("renamePlaceholder"))}" value="${esc(this.edit.renameVal || "")}" data-input="renameval" autocomplete="off">` +
+        `<button class="solid" data-act="saverename">${this.t("save")}</button>` +
+        `<button data-act="cancelrename">${this.t("cancel")}</button>` +
+        `</div>`
+      : `<div class="title-wrap"><h1>${esc(this.nameOf(id))}</h1>` +
+        (canRename
+          ? `<button class="iconbtn" data-act="startrename" title="${esc(this.t("rename"))}" aria-label="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 16)}</button>`
+          : "") +
+        `</div>`;
     return (
-      `<main><div class="head">${this.menu()}<button data-act="back">${this.t("back")}</button><h1>${esc(this.nameOf(id))}</h1>` +
+      `<main><div class="head">${this.menu()}<button data-act="back">${this.t("back")}</button>${titleHtml}` +
       (cfg.version ? `<span class="badge${cfg.update?.available ? " upd" : ""}">${esc(cfg.version)}</span>` : "") +
       (cfg.v >= 3 && cfg.screen ? `<span class="pill-tag">${esc(cfg.locked ? this.t("locked") : this.screenName(cfg.screen))}</span>` : "") +
       `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p></div>` +
       `<div class="tabs">${tabs}</div>` +
-      `<div class="stage"><div class="fit">${this.screen(cfg, tab === "home" ? sel : -2, id, false)}</div></div>` +
-      (tab === "home" ? `<p class="low">${this.t("hint")}</p>` : "") +
+      `<div class="stage"><div class="fit">${this.screen(cfg, sel, id, false)}</div></div>` +
+      `<p class="low">${this.t("hint")}</p>` +
       `<div class="savebar"><button data-act="discard" ${dirty ? "" : "disabled"}>${this.t("discard")}</button>` +
       `<button class="solid" data-act="sendone" ${dirty ? "" : "disabled"}>${this.t("sendOne")}</button></div></main>` +
       `<aside>${side}</aside>`
@@ -1948,7 +2035,7 @@ class ControlOsPanels extends HTMLElement {
     const { id, cfg } = this.edit;
     const old = this.panels.get(id).cfg;
     const patch = {};
-    for (const key of ["grid", "theme", "he", "brightness", "sky", "nav", "saver", "off", "saver_widget", "night_clock", "boiler_ring", "light_switch_mode"]) {
+    for (const key of ["grid", "theme", "he", "brightness", "sky", "nav", "saver", "off", "saver_dim", "saver_widget", "night_clock", "boiler_ring", "light_switch_mode"]) {
       if (cfg[key] !== old[key]) patch[key] = cfg[key];
     }
     const subDiff = (group, keys) => {
@@ -2018,6 +2105,18 @@ class ControlOsPanels extends HTMLElement {
     root.addEventListener("input", (e) => {
       const el = e.target;
       if (el.dataset.input) this.typed(el.dataset.input, el);
+    });
+    root.addEventListener("keydown", (e) => {
+      if (e.target.dataset?.input === "renameval") {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          this.saveRename();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          if (this.edit) this.edit.renaming = false;
+          this.redraw();
+        }
+      }
     });
     root.addEventListener("pointerdown", (e) => this.dragStart(e));
   }
@@ -2111,12 +2210,32 @@ class ControlOsPanels extends HTMLElement {
       tile.app = Number(data.v);
       if (tile.app !== 7) tile.sensor = "";
     }
+    if (act === "startrename" && ed) {
+      ed.renaming = true;
+      ed.renameVal = this.nameOf(ed.id);
+      this.redraw();
+      const inp = this.shadowRoot.querySelector('[data-input="renameval"]');
+      if (inp) {
+        inp.focus();
+        inp.select();
+      }
+      return;
+    }
+    if (act === "cancelrename" && ed) {
+      ed.renaming = false;
+      return this.redraw();
+    }
+    if (act === "saverename" && ed) {
+      this.saveRename();
+      return;
+    }
     if (act === "add") {
       const i = ed.cfg.tiles.findIndex((t) => t.app === 8 || !t.at);
       if (i < 0) return;
       Object.assign(ed.cfg.tiles[i], { app: 0, name: "", sensor: "" });
       place(ed.cfg.tiles[i], { c: Number(data.c), r: Number(data.r), w: 1, h: 1 });
       ed.sel = i;
+      ed.tab = "home";
     }
     if (act === "remove") {
       Object.assign(ed.cfg.tiles[ed.sel], { app: 8, size: 0, at: 0, name: "", sensor: "" });
@@ -2249,6 +2368,10 @@ class ControlOsPanels extends HTMLElement {
       if (b) b.disabled = !(this.bulkNotify.title || this.bulkNotify.message);
       return;
     }
+    if (what === "renameval" && ed) {
+      ed.renameVal = el.value;
+      return;
+    }
     if (what === "timermin" && ed) {
       ed.timerMin = el.value;
       return;
@@ -2286,7 +2409,7 @@ class ControlOsPanels extends HTMLElement {
   dragStart(e) {
     const ed = this.edit;
     const el = e.target.closest("[data-tile]");
-    if (!ed || ed.tab !== "home" || !el || e.button > 0) return;
+    if (!ed || !el || e.button > 0) return;
     e.preventDefault();
     const i = Number(el.dataset.tile);
     const resize = Boolean(e.target.closest("[data-handle]"));
@@ -2345,6 +2468,7 @@ class ControlOsPanels extends HTMLElement {
         }
       }
       ed.sel = i;
+      if (!moved && ed.tab !== "home") ed.tab = "home";
       this.picker = null;
       this.redraw();
     };

@@ -68,7 +68,7 @@ If you prefer not to use HACS, you can still load the single JavaScript file dir
 
 ## Good to know
 
-- To name a screen ("Living room"), rename its device in Home Assistant.
+- To name a screen ("Living room"), click the pencil icon next to its name in the editor (or rename its device in Home Assistant).
 - Previews are drawn by the browser using your live Home Assistant states; nothing is streamed
   from a panel.
 - Changes for an offline panel are queued in the browser and sent automatically when the panel

@@ -1,7 +1,7 @@
 """Constants for the ControlOS Panels sidebar integration."""
 
 DOMAIN = "controlos_panels"
-VERSION = "3.0.0-dev.33"
+VERSION = "3.0.0-dev.34"
 
 URL_PATH = "controlos"
 STATIC_URL = "/controlos_panels/controlos-panels.js"
