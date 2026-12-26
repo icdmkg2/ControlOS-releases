@@ -794,9 +794,11 @@ h1{font-size:25px}h2{font-size:18px}h3{font-size:14px;color:var(--low);text-tran
 .low{color:var(--low);font-size:13px;margin:0;line-height:1.4}
 .warn{color:var(--warn);font-size:12px;margin:0;line-height:1.35}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head h1{flex:1;min-width:140px}
-.title-wrap{display:flex;align-items:center;gap:6px;flex:1;min-width:140px}
-.title-wrap h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.iconbtn{min-height:36px;min-width:36px;padding:0;border-radius:18px;background:transparent;color:var(--low);flex:none}
+.title-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:140px}
+.title-wrap h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.title-wrap h1:hover{text-decoration:underline;text-underline-offset:4px}
+.rename-btn{min-height:34px;padding:0 12px;border-radius:17px;font-size:13px;flex:none}
+.iconbtn{min-height:34px;min-width:34px;padding:0;border-radius:17px;background:transparent;color:var(--low);flex:none}
 .iconbtn:hover:not(:disabled){background:var(--card2);color:var(--ink)}
 .rename-row{display:flex;align-items:center;gap:6px;flex:1;min-width:200px;flex-wrap:wrap}
 .rename-row input{flex:1;min-width:140px;min-height:38px;padding:6px 12px}
@@ -916,6 +918,8 @@ class ControlOsPanels extends HTMLElement {
     this.bulkCopyFrom = "";
     this.bulkNotify = { title: "", message: "", urgent: false };
     this.edit = null; // { id, cfg (draft), tab, sel, notify: { title, message, urgent }, timerMin: "5" }
+    this.renamingId = ""; // panel id currently being renamed (on wall or in editor)
+    this.renameVal = "";
     this.picker = null; // { key, q } for open searchable entity picker
     this.confirmKey = ""; // 2-step confirmation key ("restart:id", "install:id", "bulk_restart", "bulk_install")
     this.pending = JSON.parse(localStorage.getItem("controlos-pending") || "{}");
@@ -1168,44 +1172,106 @@ class ControlOsPanels extends HTMLElement {
   t(key) {
     return T[this._hass?.language === "he" ? "he" : "en"][key];
   }
+  wsCall(msg) {
+    if (typeof this._hass?.callWS === "function") return this._hass.callWS(msg);
+    if (typeof this._hass?.connection?.sendMessagePromise === "function") {
+      return this._hass.connection.sendMessagePromise(msg);
+    }
+    return Promise.reject(new Error("WebSocket unavailable"));
+  }
   deviceIdOf(id) {
     const p = this.panels.get(id);
     if (p?.deviceId) return p.deviceId;
+    const slug = id.toLowerCase();
+    // 1. Look up via any HA entity belonging to this ESPHome panel
+    const ents = this._hass?.entities;
+    if (ents) {
+      for (const e of Object.values(ents)) {
+        const eid = (e?.entity_id || "").toLowerCase();
+        if (e?.device_id && (eid.startsWith(`update.${slug}_`) || eid.startsWith(`button.${slug}_`) || eid.startsWith(`light.${slug}_`) || eid.startsWith(`sensor.${slug}_`))) {
+          return e.device_id;
+        }
+      }
+    }
+    // 2. Look up via HA device registry (MAC address, friendly name, or slugified name)
     const devices = this._hass?.devices;
     if (!devices) return "";
-    const slug = id.toLowerCase();
-    const hit = Object.values(devices).find((d) => (d.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_") === slug);
+    const mac = (p?.cfg?.sys?.mac || "").toLowerCase().replace(/[^0-9a-f]/g, "");
+    const friendly = (p?.cfg?.friendly || "").toLowerCase();
+    const hit = Object.values(devices).find((d) => {
+      if (!d) return false;
+      if (mac && Array.isArray(d.connections) && d.connections.some((c) => String(c?.[1] || "").toLowerCase().replace(/[^0-9a-f]/g, "") === mac)) return true;
+      const dn = (d.name || "").toLowerCase();
+      if (friendly && dn === friendly) return true;
+      return dn.replace(/[^a-z0-9]+/g, "_") === slug;
+    });
     return hit?.id || "";
+  }
+  async resolveDeviceId(id) {
+    const found = this.deviceIdOf(id);
+    if (found) return found;
+    const p = this.panels.get(id);
+    const slug = id.toLowerCase();
+    const mac = (p?.cfg?.sys?.mac || "").toLowerCase().replace(/[^0-9a-f]/g, "");
+    const friendly = (p?.cfg?.friendly || "").toLowerCase();
+    try {
+      const list = await this.wsCall({ type: "config/device_registry/list" });
+      if (Array.isArray(list)) {
+        const hit = list.find((d) => {
+          if (!d) return false;
+          if (mac && Array.isArray(d.connections) && d.connections.some((c) => String(c?.[1] || "").toLowerCase().replace(/[^0-9a-f]/g, "") === mac)) return true;
+          if (Array.isArray(d.identifiers) && d.identifiers.some((pair) => String(pair?.[1] || "").toLowerCase().replace(/[^0-9a-f]/g, "") === mac && mac)) return true;
+          const dn = (d.name || "").toLowerCase();
+          if (friendly && dn === friendly) return true;
+          return dn.replace(/[^a-z0-9]+/g, "_") === slug;
+        });
+        if (hit?.id) {
+          if (p) p.deviceId = hit.id;
+          return hit.id;
+        }
+      }
+    } catch {
+      // ignore fallback lookup errors
+    }
+    return "";
   }
   nameOf(id) {
     const p = this.panels.get(id);
     const devId = this.deviceIdOf(id);
-    const dev = devId && this._hass.devices && this._hass.devices[devId];
+    const dev = devId && this._hass?.devices && this._hass.devices[devId];
+    if (p?.customNameSet) {
+      if (dev && (dev.name_by_user ?? null) === p.customName) p.customNameSet = false;
+      else return p.customName || dev?.name || (p?.cfg && p.cfg.friendly) || id;
+    }
     return (dev && (dev.name_by_user || dev.name)) || (p?.cfg && p.cfg.friendly) || id;
   }
   async saveRename() {
-    const ed = this.edit;
-    if (!ed || !ed.renaming) return;
-    const devId = this.deviceIdOf(ed.id);
-    const next = (ed.renameVal || "").trim();
-    if (!devId || typeof this._hass?.callWS !== "function") {
-      ed.renaming = false;
+    const id = this.renamingId;
+    if (!id) return;
+    const p = this.panels.get(id);
+    const next = (this.renameVal || "").trim();
+    const devId = await this.resolveDeviceId(id);
+    if (!devId) {
+      this.renamingId = "";
       this.toast(this.t("renameFailed"));
       return this.redraw();
     }
     try {
-      await this._hass.callWS({
+      const updated = await this.wsCall({
         type: "config/device_registry/update",
         device_id: devId,
         name_by_user: next || null,
       });
-      if (this._hass.devices?.[devId]) {
-        this._hass.devices[devId] = { ...this._hass.devices[devId], name_by_user: next || null };
+      if (p) {
+        p.deviceId = devId;
+        p.customName = updated?.name_by_user ?? (next || null);
+        p.customNameSet = true;
       }
-      ed.renaming = false;
+      this.renamingId = "";
       this.toast(this.t("renamed"));
-    } catch {
-      this.toast(this.t("renameFailed"));
+    } catch (err) {
+      const msg = err?.message ? `${this.t("renameFailed")}: ${err.message}` : this.t("renameFailed");
+      this.toast(msg);
     }
     this.redraw();
   }
@@ -1637,9 +1703,19 @@ class ControlOsPanels extends HTMLElement {
           }
           if (p.cfg.sys?.rssi < 0) pills.push(`<span class="pill-tag">${this.signalBarsHtml(p.cfg.sys.rssi)}</span>`);
         }
+        const cardHead =
+          this.renamingId === id
+            ? `<div class="rename-row">` +
+              `<input type="text" maxlength="64" placeholder="${esc(this.t("renamePlaceholder"))}" value="${esc(this.renameVal || "")}" data-input="renameval" autocomplete="off">` +
+              `<button class="solid" data-act="saverename">${this.t("save")}</button>` +
+              `<button data-act="cancelrename">${this.t("cancel")}</button>` +
+              `</div>`
+            : `<div class="card-top"><label><input type="checkbox" data-change="choose" data-id="${id}" ${on ? "checked" : ""}><span>${esc(this.nameOf(id))}</span></label>` +
+              `<button class="iconbtn" data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}" aria-label="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 15)}</button>` +
+              `${ver}</div>`;
         return (
           `<section class="card${on ? " on" : ""}">` +
-          `<div class="card-top"><label><input type="checkbox" data-change="choose" data-id="${id}" ${on ? "checked" : ""}><span>${esc(this.nameOf(id))}</span></label>${ver}</div>` +
+          cardHead +
           `<div class="fit">${p.cfg ? this.screen(p.cfg, -2, id, true) : ""}</div>` +
           (pills.length ? `<div class="meta-row">${pills.join("")}</div>` : "") +
           `<div class="foot"><p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p><button data-act="edit" data-id="${id}" ${p.cfg ? "" : "disabled"}>${this.t("edit")}</button></div>` +
@@ -2004,17 +2080,14 @@ class ControlOsPanels extends HTMLElement {
     }
 
     const dirty = Object.keys(this.diff()).length > 0;
-    const canRename = Boolean(this.deviceIdOf(id) && typeof this._hass?.callWS === "function");
-    const titleHtml = this.edit.renaming
+    const titleHtml = this.renamingId === id
       ? `<div class="rename-row">` +
-        `<input type="text" maxlength="64" placeholder="${esc(this.t("renamePlaceholder"))}" value="${esc(this.edit.renameVal || "")}" data-input="renameval" autocomplete="off">` +
+        `<input type="text" maxlength="64" placeholder="${esc(this.t("renamePlaceholder"))}" value="${esc(this.renameVal || "")}" data-input="renameval" autocomplete="off">` +
         `<button class="solid" data-act="saverename">${this.t("save")}</button>` +
         `<button data-act="cancelrename">${this.t("cancel")}</button>` +
         `</div>`
-      : `<div class="title-wrap"><h1>${esc(this.nameOf(id))}</h1>` +
-        (canRename
-          ? `<button class="iconbtn" data-act="startrename" title="${esc(this.t("rename"))}" aria-label="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 16)}</button>`
-          : "") +
+      : `<div class="title-wrap"><h1 data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}">${esc(this.nameOf(id))}</h1>` +
+        `<button class="ghostbtn rename-btn" data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 14)}${esc(this.t("rename"))}</button>` +
         `</div>`;
     return (
       `<main><div class="head">${this.menu()}<button data-act="back">${this.t("back")}</button>${titleHtml}` +
@@ -2113,7 +2186,7 @@ class ControlOsPanels extends HTMLElement {
           this.saveRename();
         } else if (e.key === "Escape") {
           e.preventDefault();
-          if (this.edit) this.edit.renaming = false;
+          this.renamingId = "";
           this.redraw();
         }
       }
@@ -2168,6 +2241,7 @@ class ControlOsPanels extends HTMLElement {
     }
     if (act === "back") {
       this.picker = null;
+      this.renamingId = "";
       this.edit = null;
     }
     if (act === "tab") {
@@ -2210,9 +2284,11 @@ class ControlOsPanels extends HTMLElement {
       tile.app = Number(data.v);
       if (tile.app !== 7) tile.sensor = "";
     }
-    if (act === "startrename" && ed) {
-      ed.renaming = true;
-      ed.renameVal = this.nameOf(ed.id);
+    if (act === "startrename") {
+      const targetId = data.id || ed?.id;
+      if (!targetId) return;
+      this.renamingId = targetId;
+      this.renameVal = this.nameOf(targetId);
       this.redraw();
       const inp = this.shadowRoot.querySelector('[data-input="renameval"]');
       if (inp) {
@@ -2221,11 +2297,11 @@ class ControlOsPanels extends HTMLElement {
       }
       return;
     }
-    if (act === "cancelrename" && ed) {
-      ed.renaming = false;
+    if (act === "cancelrename") {
+      this.renamingId = "";
       return this.redraw();
     }
-    if (act === "saverename" && ed) {
+    if (act === "saverename") {
       this.saveRename();
       return;
     }
@@ -2368,8 +2444,8 @@ class ControlOsPanels extends HTMLElement {
       if (b) b.disabled = !(this.bulkNotify.title || this.bulkNotify.message);
       return;
     }
-    if (what === "renameval" && ed) {
-      ed.renameVal = el.value;
+    if (what === "renameval") {
+      this.renameVal = el.value;
       return;
     }
     if (what === "timermin" && ed) {
