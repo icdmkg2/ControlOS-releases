@@ -5,11 +5,18 @@
 // event esphome.controlos_config. Previews are drawn in the browser; nothing is streamed.
 
 // Stamped into the JavaScript bundle at release time.
-const WEB_VERSION = "3.0.0-dev.34.3";
+const WEB_VERSION = "3.0.0-dev.39";
+// The packaged brand icon at header size, embedded for standalone installs.
+const BRAND_ICON = "data:image/webp;base64,UklGRkgEAABXRUJQVlA4WAoAAAAQAAAALwAALwAAQUxQSBoBAAABkGNte2I3r/SPmb0BqKizlxFmxoo34dJuvZIw0yaYmVPHV5r/C865ozZNREwAfw+V0WqsAs0NGJya7fr0EGCNjP7D517/UNfX3148PoQ1MDbfV+uPdxH/YSxLOdfeZk7SChb+MJaVa7VeJ61igLFByVWgd7QLI4SBJ55VZO1vRkOoOKisQrNOUBkXPRXjt4kMvpWX4vo6DtPrJfk8zKkcSUswW9bi/3hzZS3BTKccly/A0PuSvk8QueyplOz3iBXHlIvRWaoQhl56XUbtH8ZDwNiujpfgHR3CAGNFqW6vTlrDAIKxKqXs3j33nKQ1LPwBkb3P1Pqro8TAP42REze+tPH19pkJIk0NmJhb7Pr8JGA0D1Wk1VgF/g5WUDggCAMAAJAPAJ0BKjAAMAA+VSSORaOiIRVargA4BUS2AE6Zb2CgqHvH3L4dwulgD1QeV3slfooepDeXPQA/Z3rVfK7uare5h2ZmPkD+pPYG/VDfK2W9ZQylYOND3+I6YcZHL7fFU4sVuJBRy7YdlKhSVsFgjR/gU+GLRlY/jVj5woLe/MSrTore/hgA/v98keGYTc+mtq9lsVavg2XfDCv6/sKSgHJfWV/NjRGo5NvXVfFCT5F+OsO4yt1/eeJ2Ups8FFL0c+2EJfFD53beMMm2GwYOhhkWn9Mfg0S+13PNwB8X1wSt0CkKZ38g8OF+8dTv7zXVNghuzDFIU9b309HSpgUvpzemP4h5IAXLh9y5B3abCahU3nFUGg01+DftFRMFjPI/TCjbhHJgX9QmF6swO9/8H2Tsv39asK2/tWOWexACfPDtKgTcSZNt8/+KYJ/nQjVHvtR/lsx339vymnSsRkzy4opAl3Z/jf/9QXc+1ffB1ys8SJnd2AS4IoAr0VtKzJTTkvEAxl3ZQ/Jn/jCdx/fzpnzFy9D8+NkkBPfNnP4ffRqBAyVnakzB+wBMbOSii+CRf0PZ6KDc/+MX9hpQFIRluGRdOH/BUi4p5tczLtv/l2omWWlaQd+4ZUsPNn3BfrND4iUHQbyutQX6fuYD84IE8sI5WLFAjUeHQvUrGeJ4XD3nv2/aqeJfEICAVyw3+FEPW/L46i1jTHXeId4D/8HkWzrNgwhIF2mBBoWl7neN1hxa5yqs4lxK3t/LNd/45x8bawsDDswj1jCNZlRFw8S896anVx0fR5TnNYwJ30AmJG/z9TYtph9agTOiKwtKrrLUntbQLQz+bQH/BBjguty1OEv/IzZMWug5e0dPZ8j/QiLHXyFXydLkFYsf+/zc/GcEMU6c5qKolRyRrZ+hybjy70DAJZQETw8OSZNqRcJ0Py5IySur7NxodYO3Ug1zHAUAi5gzbX0MjEsQ/nlZK5MQkeMicF2YTHccKn643pKapKBmGpDHZnuXxIs/TW+J1alFQZ217iGsVYAA";
 
 const T = {
   en: {
     all: "All screens",
+    manageSelected: (n) => `Manage ${n} screens`,
+    preview: "Home preview",
+    selectPanel: (name) => `Select ${name} for bulk management`,
+    panelMenu: "Menu",
+    selected: (n) => `${n} selected`,
     webUI: "Web UI",
     firmware: "Firmware",
     localBuildName: "Local build",
@@ -24,7 +31,6 @@ const T = {
     offline: "Not connected",
     queued: "Queued — will send when connected",
     edit: "Edit",
-    change: (n) => `Change ${n} screen${n === 1 ? "" : "s"}`,
     theme: "Theme",
     dark: "Dark",
     light: "Light",
@@ -246,6 +252,11 @@ const T = {
     },
   },
   he: {
+    manageSelected: (n) => `ניהול ${n} מסכים`,
+    preview: "תצוגה מקדימה של מסך הבית",
+    selectPanel: (name) => `בחירת ${name} לניהול משותף`,
+    panelMenu: "תפריט",
+    selected: (n) => `${n} נבחרו`,
     webUI: "ממשק ניהול",
     firmware: "קושחה",
     localBuildName: "גרסה מקומית",
@@ -261,7 +272,6 @@ const T = {
     offline: "לא מחובר",
     queued: "ממתין בתור — יישלח כשיחזור",
     edit: "עריכה",
-    change: (n) => (n === 1 ? "שינוי למסך אחד" : `שינוי ל-${n} מסכים`),
     theme: "ערכת צבעים",
     dark: "כהה",
     light: "בהיר",
@@ -795,14 +805,13 @@ button.danger{background:var(--bad);color:#FFFFFF}
 button.ghostbtn{background:transparent;border:1px solid var(--line)}
 button:disabled{opacity:.42;cursor:default}
 main{flex:1;min-width:0;padding:clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:20px}
-aside{width:clamp(300px,30vw,400px);flex:none;background:var(--card);padding:24px;display:flex;flex-direction:column;gap:18px;border-inline-start:1px solid var(--line)}
 h1,h2,h3{margin:0;font-weight:600}
 h1{font-size:clamp(24px,3vw,32px);line-height:1.2}h2{font-size:18px}h3{font-size:14px;color:var(--low);text-transform:uppercase;letter-spacing:.04em}
 .low{color:var(--low);font-size:13px;margin:0;line-height:1.4}
 .warn{color:var(--warn);font-size:12px;margin:0;line-height:1.35}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head h1{flex:1;min-width:140px}
 .app-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.brand{flex:1;font-size:16px;font-weight:600}
+.brand{flex:1;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
 .web-version{display:inline-flex;align-items:center;gap:8px;color:var(--low);font-size:12px}
 .web-version bdi{background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums;user-select:all}
 .editor-head{flex-direction:column;align-items:stretch;gap:12px}
@@ -820,10 +829,13 @@ h1{font-size:clamp(24px,3vw,32px);line-height:1.2}h2{font-size:18px}h3{font-size
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card.on{border-color:var(--accent)}
 .card>.fit{background:var(--bg);border-radius:20px}
-.card>.foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
-.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.card-top label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:18px;font-weight:600;cursor:pointer;min-width:0;flex:1}
-.card-top label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card>[data-act="edit"]{margin-top:auto}
+.card-top{display:flex;align-items:center;gap:4px}
+.card-select{display:grid;place-items:center;min-width:40px;min-height:40px;cursor:pointer}
+.card-name{display:block;flex:1;min-width:0;padding:0 4px;background:none;text-align:start;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-name:hover:not(:disabled){text-decoration:underline}
+.selection-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--accent);border-radius:16px;padding:8px 12px}
+.selection-bar span{flex:1;font-weight:600}
 .firmware{display:inline-flex;align-items:center;gap:6px;color:var(--low);font-size:12px}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border-radius:7px;border:2px solid var(--line);background:var(--bg);cursor:pointer;flex:none;display:inline-grid;place-content:center}
 input[type=checkbox]:checked{border-color:var(--accent);background:var(--accent)}
@@ -847,6 +859,9 @@ textarea{min-height:76px;resize:vertical}
 .stage{display:flex;justify-content:center;min-width:0}
 .preview-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(10px,2vw,20px)}
 .preview-panel>.low{max-width:480px;margin:12px auto 0}
+.settings-panel{display:flex;flex-direction:column;gap:16px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2vw,24px)}
+.home-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px;align-items:start}
+.preview-toggle{align-self:flex-start}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
 .fit{width:100%;max-width:480px;container-type:inline-size;aspect-ratio:1;position:relative}
 .screen{position:absolute;top:0;left:0;width:480px;height:480px;transform-origin:top left;transform:scale(calc(100cqw / 480px));border-radius:20px;overflow:hidden;background:#152056;color:#fff;direction:ltr}
@@ -917,8 +932,8 @@ textarea{min-height:76px;resize:vertical}
 input[type=number]{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
 @media (max-width:960px){
   .page{flex-direction:column;overflow-x:hidden}
-  aside{width:auto;border-inline-start:0;border-top:1px solid var(--line);padding:16px 14px calc(86px + env(safe-area-inset-bottom))}
   main{padding:14px;gap:14px}
+  main:has(.savebar){padding-bottom:calc(86px + env(safe-area-inset-bottom))}
   .cards{gap:12px}
   button{min-height:44px}
   .iconbtn,.rename-btn{min-height:44px}
@@ -929,6 +944,9 @@ input[type=number]{width:100%;min-height:42px;border-radius:14px;border:1px soli
   .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.22)}
   .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
 }
+@media (max-width:700px){
+  .home-workspace{grid-template-columns:minmax(0,1fr)}
+}
 `;
 
 class ControlOsPanels extends HTMLElement {
@@ -938,6 +956,8 @@ class ControlOsPanels extends HTMLElement {
     this.panels = new Map(); // action prefix -> { cfg, deviceId, state: "waiting"|"online"|"offline", sending: bool }
     this.chosen = new Set();
     this.bulk = {}; // pending bulk settings
+    this.bulkTab = "";
+    this.previewOpen = false;
     this.bulkCopyFrom = "";
     this.bulkNotify = { title: "", message: "", urgent: false };
     this.edit = null; // { id, cfg (draft), tab, sel, notify: { title, message, urgent }, timerMin: "5" }
@@ -1712,7 +1732,7 @@ class ControlOsPanels extends HTMLElement {
 
   appHeader() {
     const version = WEB_VERSION === "local" ? this.t("localBuildName") : `v${WEB_VERSION}`;
-    return `<header class="app-header">${this.menu()}<span class="brand">ControlOS</span>` +
+    return `<header class="app-header">${this.menu()}<span class="brand"><img src="${BRAND_ICON}" width="28" height="28" alt="">ControlOS</span>` +
       `<span class="web-version">${this.t("webUI")} <bdi dir="ltr">${esc(version)}</bdi></span></header>`;
   }
 
@@ -1727,6 +1747,7 @@ class ControlOsPanels extends HTMLElement {
     const cards = [...this.panels]
       .map(([id, p]) => {
         const on = this.chosen.has(id);
+        const name = esc(this.nameOf(id));
         const st = this.statusMeta(id, p);
         const ver = this.firmwareBadge(p.cfg?.version, p.cfg?.update?.available);
         const pills = [];
@@ -1745,23 +1766,44 @@ class ControlOsPanels extends HTMLElement {
               `<button class="solid" data-act="saverename">${this.t("save")}</button>` +
               `<button data-act="cancelrename">${this.t("cancel")}</button>` +
               `</div>`
-            : `<div class="card-top"><label><input type="checkbox" data-change="choose" data-id="${id}" ${on ? "checked" : ""}><span>${esc(this.nameOf(id))}</span></label>` +
+            : `<div class="card-top"><label class="card-select"><input type="checkbox" data-change="choose" data-id="${id}" aria-label="${esc(this.t("selectPanel")(this.nameOf(id)))}" ${on ? "checked" : ""} ${p.cfg ? "" : "disabled"}></label>` +
+              `<button class="card-name" data-act="edit" data-id="${id}" ${p.cfg ? "" : "disabled"}>${name}</button>` +
               `<button class="iconbtn" data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}" aria-label="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 15)}</button>` +
               `</div>`;
         return (
           `<section class="card${on ? " on" : ""}">` +
           cardHead +
-          `<div class="fit">${p.cfg ? this.screen(p.cfg, -2, id, true) : ""}</div>` +
           (ver || pills.length ? `<div class="meta-row">${ver}${pills.join("")}</div>` : "") +
-          `<div class="foot"><p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p><button data-act="edit" data-id="${id}" ${p.cfg ? "" : "disabled"}>${this.t("edit")}</button></div>` +
+          `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p>` +
+          `<div class="fit">${p.cfg ? this.screen(p.cfg, -2, id, true) : ""}</div>` +
+          `<button class="ghostbtn" data-act="edit" data-id="${id}" ${p.cfg ? "" : "disabled"}>${this.t("edit")}</button>` +
           `</section>`
         );
       })
       .join("");
 
     const readyIds = [...this.panels].filter(([, p]) => p.cfg).map(([id]) => id);
-    const chosen = [...this.chosen].filter((id) => this.panels.get(id)?.cfg);
+    const count = this.selectedIds().length;
 
+    return (
+      `<main>${this.appHeader()}<div class="head"><h1>${this.t("all")}</h1>` +
+      (readyIds.length > 1 ? `<button class="ghostbtn" data-act="selectall">${this.t("selectAll")}</button>` : "") +
+      `<button class="ghostbtn" data-act="refresh">${this.t("refresh")}</button></div>` +
+      (count ? `<div class="selection-bar"><span>${this.t("selected")(count)}</span>` +
+        `<button class="ghostbtn" data-act="clearsel">${this.t("clearSel")}</button>` +
+        (count >= 2 ? `<button class="accent" data-act="openbulk">${this.t("manageSelected")(count)}</button>` : "") + `</div>` : "") +
+      (readyIds.length ? `<p class="low">${this.t("wallHint")}</p>` : "") +
+      (this.panels.size ? `<div class="cards">${cards}</div>` : `<div class="empty"><p class="low">${this.t("none")}</p></div>`) +
+      `</main>`
+    );
+  }
+
+  selectedIds() {
+    return [...this.chosen].filter((id) => this.panels.get(id)?.cfg);
+  }
+
+  bulkEditor(chosen) {
+    const readyIds = [...this.panels].filter(([, p]) => p.cfg).map(([id]) => id);
     const agree = (getter) => {
       const vals = chosen.map((id) => getter(this.panels.get(id).cfg));
       return vals.every((v) => v === vals[0]) ? vals[0] : undefined;
@@ -1797,68 +1839,66 @@ class ControlOsPanels extends HTMLElement {
     const bulkDirty = Object.keys(this.bulk).length > 0;
     const copySrc = this.bulkCopyFrom && this.panels.get(this.bulkCopyFrom)?.cfg ? this.bulkCopyFrom : chosen[0] || "";
 
-    let side;
-    if (chosen.length) {
-      const copyBox =
-        readyIds.length > 1
-          ? `<div class="section"><label class="field"><p class="low">${this.t("copyFrom")}</p>` +
-            `<select data-change="bulkcopyfrom">${readyIds.map((id) => `<option value="${id}" ${id === copySrc ? "selected" : ""}>${esc(this.nameOf(id))}</option>`).join("")}</select></label>` +
-            `<button data-act="copyhome" data-id="${copySrc}">${this.t("copyBtn")}</button></div>`
-          : "";
-      const updBox = anyChannels
-        ? `<div class="section"><h3>${this.t("updates")}</h3>` +
-          this.choice(this.t("channel"), "channel", [[0, this.t("stable")], [1, this.t("devChan")]], common.update.channel, "update") +
-          this.choice(this.t("autoUpdate"), "auto", [[true, this.t("on")], [false, this.t("offw")]], common.update.auto, "update") +
-          (updatableCount > 0
-            ? `<button class="${this.confirmKey === "bulk_install" ? "danger" : "accent"}" data-act="bulkaction" data-cmd="install_update">${esc(this.confirmKey === "bulk_install" ? this.t("confirmInstallAll")(updatableCount) : this.t("installAll")(updatableCount))}</button>`
-            : "") +
-          `</div>`
+    const copyBox =
+      readyIds.length > 1
+        ? `<div class="section"><label class="field"><p class="low">${this.t("copyFrom")}</p>` +
+          `<select data-change="bulkcopyfrom">${readyIds.map((id) => `<option value="${id}" ${id === copySrc ? "selected" : ""}>${esc(this.nameOf(id))}</option>`).join("")}</select></label>` +
+          `<button data-act="copyhome" data-id="${copySrc}">${this.t("copyBtn")}</button></div>`
         : "";
-      const actBox = anyActions
-        ? `<div class="section"><h3>${this.t("bulkActions")}</h3><div class="actions-grid">` +
-          `<button data-act="bulkaction" data-cmd="wake">${this.t("wake")}</button>` +
-          `<button data-act="bulkaction" data-cmd="sleep">${this.t("sleepNow")}</button>` +
-          `<button data-act="bulkaction" data-cmd="identify">${this.t("identify")}</button>` +
-          (anyChannels ? `<button data-act="bulkaction" data-cmd="check_update">${this.t("checkNow")}</button>` : "") +
-          `<button class="${this.confirmKey === "bulk_restart" ? "danger" : ""}" data-act="bulkaction" data-cmd="restart">${this.t(this.confirmKey === "bulk_restart" ? "confirmRestart" : "restart")}</button>` +
-          `</div>` +
-          (anyV3
-            ? `<div class="field"><p class="low">${this.t("bulkOpenScreen")}</p><div class="row">` +
-              BULK_SCREENS.map((scr) => `<button data-act="bulkaction" data-cmd="open:${scr}">${esc(this.screenName(scr))}</button>`).join("") +
-              `</div></div>`
-            : "") +
-          `</div>`
-        : "";
-      const notifyBox = anyNotify
-        ? `<div class="section"><h3>${this.t("notifyHead")}</h3>` +
-          `<input type="text" placeholder="${this.t("notifyTitle")}" value="${esc(this.bulkNotify.title)}" data-input="bntitle">` +
-          `<textarea placeholder="${this.t("notifyMsg")}" data-input="bnmsg">${esc(this.bulkNotify.message)}</textarea>` +
-          `<label class="checkrow"><input type="checkbox" data-change="bnurgent" ${this.bulkNotify.urgent ? "checked" : ""}><span>${this.t("notifyUrgent")}</span></label>` +
-          `<button data-act="bulknotify" ${this.bulkNotify.title || this.bulkNotify.message ? "" : "disabled"}>${this.t("notifySend")}</button></div>`
-        : "";
-      side =
-        `<div class="section"><div class="foot"><h2>${this.t("change")(chosen.length)}</h2><button class="ghostbtn" data-act="clearsel">${this.t("clearSel")}</button></div>` +
-        `<p class="low">${chosen.map((id) => esc(this.nameOf(id))).join(", ")}</p>` +
-        `<button class="solid" data-act="sendbulk" ${bulkDirty ? "" : "disabled"}>${this.t("send")(chosen.length)}</button></div>` +
-        `<div class="section">${this.displaySettings(common, true)}${this.sleepSettings(common, true)}</div>` +
-        copyBox +
-        updBox +
-        actBox +
-        notifyBox;
-    }
-
+    const updBox = anyChannels
+      ? `<div class="section"><h3>${this.t("updates")}</h3>` +
+        this.choice(this.t("channel"), "channel", [[0, this.t("stable")], [1, this.t("devChan")]], common.update.channel, "update") +
+        this.choice(this.t("autoUpdate"), "auto", [[true, this.t("on")], [false, this.t("offw")]], common.update.auto, "update") +
+        (updatableCount > 0
+          ? `<button class="${this.confirmKey === "bulk_install" ? "danger" : "accent"}" data-act="bulkaction" data-cmd="install_update">${esc(this.confirmKey === "bulk_install" ? this.t("confirmInstallAll")(updatableCount) : this.t("installAll")(updatableCount))}</button>`
+          : "") +
+        `</div>`
+      : "";
+    const actBox = anyActions
+      ? `<div class="section"><h3>${this.t("bulkActions")}</h3><div class="actions-grid">` +
+        `<button data-act="bulkaction" data-cmd="wake">${this.t("wake")}</button>` +
+        `<button data-act="bulkaction" data-cmd="sleep">${this.t("sleepNow")}</button>` +
+        `<button data-act="bulkaction" data-cmd="identify">${this.t("identify")}</button>` +
+        (anyChannels ? `<button data-act="bulkaction" data-cmd="check_update">${this.t("checkNow")}</button>` : "") +
+        `<button class="${this.confirmKey === "bulk_restart" ? "danger" : ""}" data-act="bulkaction" data-cmd="restart">${this.t(this.confirmKey === "bulk_restart" ? "confirmRestart" : "restart")}</button>` +
+        `</div>` +
+        (anyV3
+          ? `<div class="field"><p class="low">${this.t("bulkOpenScreen")}</p><div class="row">` +
+            BULK_SCREENS.map((scr) => `<button data-act="bulkaction" data-cmd="open:${scr}">${esc(this.screenName(scr))}</button>`).join("") +
+            `</div></div>`
+          : "") +
+        `</div>`
+      : "";
+    const notifyBox = anyNotify
+      ? `<div class="section"><h3>${this.t("notifyHead")}</h3>` +
+        `<input type="text" placeholder="${this.t("notifyTitle")}" value="${esc(this.bulkNotify.title)}" data-input="bntitle">` +
+        `<textarea placeholder="${this.t("notifyMsg")}" data-input="bnmsg">${esc(this.bulkNotify.message)}</textarea>` +
+        `<label class="checkrow"><input type="checkbox" data-change="bnurgent" ${this.bulkNotify.urgent ? "checked" : ""}><span>${this.t("notifyUrgent")}</span></label>` +
+        `<button data-act="bulknotify" ${this.bulkNotify.title || this.bulkNotify.message ? "" : "disabled"}>${this.t("notifySend")}</button></div>`
+      : "";
+    const sections = {
+      display: () => this.displaySettings(common, true),
+      sleep: () => this.sleepSettings(common, true),
+      home: () => copyBox,
+      updates: () => updBox,
+      control: () => actBox + notifyBox,
+    };
+    const tabs = ["display", "sleep", "home"];
+    if (anyChannels) tabs.push("updates");
+    if (anyActions || anyNotify) tabs.push("control");
+    const tab = tabs.includes(this.bulkTab) ? this.bulkTab : tabs[0];
     return (
-      `<main>${this.appHeader()}<div class="head"><h1>${this.t("all")}</h1>` +
-      (readyIds.length > 1 ? `<button class="ghostbtn" data-act="selectall">${this.t("selectAll")}</button>` : "") +
-      `<button class="ghostbtn" data-act="refresh">${this.t("refresh")}</button></div>` +
-      (readyIds.length ? `<p class="low">${this.t("wallHint")}</p>` : "") +
-      (this.panels.size ? `<div class="cards">${cards}</div>` : `<div class="empty"><p class="low">${this.t("none")}</p></div>`) +
-      `</main>${side ? `<aside>${side}</aside>` : ""}`
+      `<main>${this.appHeader()}<div class="head editor-head"><button class="ghostbtn" data-act="back">${this.t("back")}</button>` +
+      `<h1>${this.t("manageSelected")(chosen.length)}</h1><p class="low">${chosen.map((id) => esc(this.nameOf(id))).join(", ")}</p></div>` +
+      `<div class="tabs">${tabs.map((key) => `<button aria-pressed="${key === tab}" data-act="bulktab" data-tab="${key}">${this.t(key)}</button>`).join("")}</div>` +
+      `<section class="settings-panel">${sections[tab]()}</section>` +
+      `<div class="savebar"><button data-act="discardbulk" ${bulkDirty ? "" : "disabled"}>${this.t("discard")}</button>` +
+      `<button class="solid" data-act="sendbulk" ${bulkDirty ? "" : "disabled"}>${this.t("send")(chosen.length)}</button></div></main>`
     );
   }
 
   menu() {
-    return this._narrow ? `<button class="menu" data-act="menu" aria-label="Menu">☰</button>` : "";
+    return this._narrow ? `<button class="menu" data-act="menu" aria-label="${this.t("panelMenu")}">☰</button>` : "";
   }
 
   // ---- single-screen editor
@@ -2122,17 +2162,23 @@ class ControlOsPanels extends HTMLElement {
       : `<div class="title-wrap"><h1 data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}">${esc(this.nameOf(id))}</h1>` +
         `<button class="ghostbtn rename-btn" data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 14)}${esc(this.t("rename"))}</button>` +
         `</div>`;
+    const preview = `<div class="preview-panel"><div class="stage"><div class="fit">${this.screen(cfg, sel, id, false)}</div></div>` +
+      `<p class="low">${this.t("hint")}</p></div>`;
+    const settings = `<section class="settings-panel">${side}</section>`;
+    const workspace = `<div class="home-workspace">${settings}${preview}</div>`;
+    const content = tab === "home"
+      ? workspace
+      : `<button class="ghostbtn preview-toggle" data-act="togglepreview" aria-expanded="${this.previewOpen}">${this.t("preview")}</button>` +
+        (this.previewOpen ? workspace : settings);
     return (
       `<main>${this.appHeader()}<div class="head editor-head"><button class="ghostbtn" data-act="back">${this.t("back")}</button>${titleHtml}<div class="meta-row">` +
       this.firmwareBadge(cfg.version, cfg.update?.available) +
       (cfg.v >= 3 && cfg.screen ? `<span class="pill-tag">${esc(cfg.locked ? this.t("locked") : this.screenName(cfg.screen))}</span>` : "") +
       `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p></div></div>` +
       `<div class="tabs">${tabs}</div>` +
-      `<div class="preview-panel"><div class="stage"><div class="fit">${this.screen(cfg, sel, id, false)}</div></div>` +
-      `<p class="low">${this.t("hint")}</p></div>` +
+      content +
       `<div class="savebar"><button data-act="discard" ${dirty ? "" : "disabled"}>${this.t("discard")}</button>` +
-      `<button class="solid" data-act="sendone" ${dirty ? "" : "disabled"}>${this.t("sendOne")}</button></div></main>` +
-      `<aside>${side}</aside>`
+      `<button class="solid" data-act="sendone" ${dirty ? "" : "disabled"}>${this.t("sendOne")}</button></div></main>`
     );
   }
 
@@ -2184,8 +2230,11 @@ class ControlOsPanels extends HTMLElement {
     const he = this._hass.language === "he";
     const dark = this.isDarkUi();
     const scroll = this.scrollTop;
+    const selected = this.selectedIds();
+    if (selected.length < 2) this.bulkTab = "";
+    const content = this.edit ? this.editor() : this.bulkTab ? this.bulkEditor(selected) : this.wall();
     this.shadowRoot.innerHTML =
-      `<style>${CSS}</style><div class="page${dark ? "" : " lightui"}" dir="${he ? "rtl" : "ltr"}">${this.edit ? this.editor() : this.wall()}</div>` +
+      `<style>${CSS}</style><div class="page${dark ? "" : " lightui"}" dir="${he ? "rtl" : "ltr"}">${content}</div>` +
       (this._toast ? `<div class="toast" role="status" dir="auto">${esc(this._toast)}</div>` : "");
     this.scrollTop = scroll;
     if (!this._bound) this.bind();
@@ -2252,7 +2301,12 @@ class ControlOsPanels extends HTMLElement {
       return;
     }
     if (act === "selectall") {
-      for (const [id, p] of this.panels) if (p.cfg) this.chosen.add(id);
+      for (const [id, p] of this.panels) {
+        if (p.cfg && !this.chosen.has(id)) {
+          this.chosen.add(id);
+          this.bulk = {};
+        }
+      }
       return this.redraw();
     }
     if (act === "clearsel") {
@@ -2260,7 +2314,27 @@ class ControlOsPanels extends HTMLElement {
       this.bulk = {};
       return this.redraw();
     }
-    if (act === "edit") {
+    if (act === "openbulk" && this.selectedIds().length >= 2) {
+      this.bulkTab = "display";
+      this.scrollTop = 0;
+      return this.redraw();
+    }
+    if (act === "bulktab") {
+      this.bulkTab = data.tab;
+      this.scrollTop = 0;
+      return this.redraw();
+    }
+    if (act === "discardbulk") {
+      this.bulk = {};
+      return this.redraw();
+    }
+    if (act === "togglepreview") {
+      this.previewOpen = !this.previewOpen;
+      return this.redraw();
+    }
+    if (act === "edit" && this.panels.get(data.id)?.cfg) {
+      this.previewOpen = false;
+      this.scrollTop = 0;
       this.picker = null;
       this.edit = {
         id: data.id,
@@ -2273,6 +2347,8 @@ class ControlOsPanels extends HTMLElement {
       this.ask(data.id);
     }
     if (act === "back") {
+      this.bulkTab = "";
+      this.scrollTop = 0;
       this.picker = null;
       this.renamingId = "";
       this.edit = null;
@@ -2280,6 +2356,7 @@ class ControlOsPanels extends HTMLElement {
     if (act === "tab") {
       this.picker = null;
       ed.tab = data.tab;
+      this.scrollTop = 0;
       if (data.tab === "system" || data.tab === "control") this.ask(ed.id);
     }
     if (act === "togglepicker") {
@@ -2366,7 +2443,7 @@ class ControlOsPanels extends HTMLElement {
       const patch = structuredClone(this.bulk);
       for (const id of this.chosen) if (this.panels.get(id)?.cfg) this.send(id, patch);
       this.bulk = {};
-      return;
+      return this.redraw();
     }
     if (act === "copyhome") {
       const from = this.panels.get(data.id)?.cfg;
@@ -2498,6 +2575,7 @@ class ControlOsPanels extends HTMLElement {
     if (what === "choose") {
       if (el.checked) this.chosen.add(el.dataset.id);
       else this.chosen.delete(el.dataset.id);
+      this.bulk = {};
     }
     if (what === "bulkcopyfrom") this.bulkCopyFrom = el.value;
     if (what === "brightness") (ed ? ed.cfg : this.bulk).brightness = Number(el.value);
