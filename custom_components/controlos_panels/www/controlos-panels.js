@@ -481,7 +481,7 @@ const rearrange = (cfg) => {
 };
 
 const CSS = `
-:host{display:block;height:100vh;height:100dvh;overflow:auto}
+:host{display:block;height:100vh;height:100dvh;overflow:auto;background:var(--primary-background-color,transparent)}
 *{box-sizing:border-box}
 .page{--bg:#07080F;--card:#14131F;--card2:#1F1D2B;--ink:#F5F3FF;--low:#A9A6BC;--line:#2C2A3B;--accent:#7CC3FA;--accent-ink:#06202F;--ok:#4DBE5F;--warn:#FFC83D;--bad:#FF6B5E;
   color-scheme:dark;min-height:100%;display:flex;background:var(--bg);color:var(--ink);font-family:Rubik,var(--ha-font-family-body,system-ui),sans-serif}
@@ -778,7 +778,41 @@ class ControlOsPanels extends HTMLElement {
       if (!p.cfg) continue;
       ids.push(...Object.values(p.cfg.devices || {}), ...p.cfg.tiles.map((t) => t.sensor));
     }
-    return [h.language, h.themes?.darkMode, ...ids.map((e) => h.states[e]?.last_updated)].join();
+    return [h.language, h.themes?.darkMode, h.themes?.theme, ...ids.map((e) => h.states[e]?.last_updated)].join();
+  }
+
+  isDarkUi() {
+    if (this._hass?.themes?.darkMode === true) return true;
+    const isDarkColor = (str) => {
+      if (!str) return null;
+      const s = str.trim();
+      const rgb = s.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\s*\)/i);
+      if (rgb) {
+        if (rgb[4] !== undefined && parseFloat(rgb[4]) === 0) return null;
+        return 0.299 * +rgb[1] + 0.587 * +rgb[2] + 0.114 * +rgb[3] < 128;
+      }
+      if (s.startsWith("#")) {
+        const h = s.slice(1);
+        const full = h.length === 3 || h.length === 4 ? h.slice(0, 3).split("").map((c) => c + c).join("") : h.slice(0, 6);
+        if (/^[0-9a-f]{6}$/i.test(full)) {
+          return 0.299 * parseInt(full.slice(0, 2), 16) + 0.587 * parseInt(full.slice(2, 4), 16) + 0.114 * parseInt(full.slice(4, 6), 16) < 128;
+        }
+      }
+      return null;
+    };
+    try {
+      if (typeof getComputedStyle === "function") {
+        const cs = getComputedStyle(this);
+        const varBg = cs.getPropertyValue("--primary-background-color");
+        for (const c of [varBg, cs.backgroundColor, varBg ? getComputedStyle(document.body).backgroundColor : ""]) {
+          const res = isDarkColor(c);
+          if (res !== null) return res;
+        }
+      }
+    } catch {
+      // fall through when getComputedStyle is unavailable
+    }
+    return this._hass?.themes?.darkMode !== false;
   }
 
   statusMeta(id, p) {
@@ -1325,7 +1359,7 @@ class ControlOsPanels extends HTMLElement {
     const active = this.shadowRoot.activeElement;
     if (active && (active.tagName === "SELECT" || active.tagName === "TEXTAREA" || active.type === "text") && !this._force) return;
     const he = this._hass.language === "he";
-    const dark = this._hass.themes?.darkMode !== false;
+    const dark = this.isDarkUi();
     const scroll = this.scrollTop;
     this.shadowRoot.innerHTML =
       `<style>${CSS}</style><div class="page${dark ? "" : " lightui"}" dir="${he ? "rtl" : "ltr"}">${this.edit ? this.editor() : this.wall()}</div>` +
