@@ -7,9 +7,13 @@ Public firmware downloads, auto-update feed, and the HACS companion integration 
 # ControlOS Panels
 
 One page in Home Assistant for every ControlOS panel in the house: see their live Home
-screens, change theme, language, brightness, night dimming, sleep times, and update settings
-on several panels at once, arrange tiles, pick devices/sensors/scenes/weather alerts, and
-wake, sleep, identify, notify, restart, or update panels without walking to the wall.
+screens (with the live gate/boiler/timer strip and tap-to-toggle tiles), jump any panel to
+any screen, run panel timers, check live Wi-Fi/memory/uptime diagnostics and SD card
+status (including opening picture upload and viewing the 4-digit upload code from HA),
+change theme, language, brightness, night dimming, sleep times, and update settings on
+several panels at once, arrange tiles, pick devices/sensors/scenes/weather alerts, and
+wake, sleep, lock, identify, notify, restart, or bulk-update panels without walking to
+the wall.
 
 The panels themselves do **not** depend on this page — everything runs through ESPHome's
 native Home Assistant API (`Allow the device to perform Home Assistant actions`).

@@ -119,10 +119,99 @@ const T = {
     confirmInstall: "Tap again to install",
     updateOldPanel: "Update this panel to the latest ControlOS to enable remote actions.",
     bulkActions: "Quick actions",
+    bulkOpenScreen: "Open screen",
+    installAll: (n) => `Install updates (${n})`,
+    confirmInstallAll: (n) => `Tap again to update ${n}`,
     open: "Open",
     closed: "Closed",
     opening: "Opening",
     closing: "Closing",
+    system: "System",
+    openScreen: "Open screen on panel",
+    currentScreen: "Showing",
+    lockNow: "Lock",
+    locked: "Locked",
+    panelLocked: "Screen is locked — unlock on the panel to open other screens.",
+    timerHead: "Panel timer",
+    timerRunning: "Running",
+    timerPaused: "Paused",
+    timerIdle: "No active timer",
+    timerPause: "Pause",
+    timerResume: "Resume",
+    timerReset: "Reset",
+    timerCustomMin: "Minutes",
+    timerStart: "Start",
+    diagnostics: "Diagnostics",
+    wifi: "Wi-Fi",
+    ipAddr: "IP address",
+    uptime: "Running for",
+    loopTime: "Loop time",
+    freeMem: "Free memory",
+    psram: "PSRAM",
+    macAddr: "MAC",
+    esphomeVer: "ESPHome",
+    refreshStatus: "Refresh status",
+    sigWords: ["None", "Weak", "Fair", "Good", "Great"],
+    sdCard: "SD card",
+    sdReady: "Card is in",
+    sdUnreadable: "Card cannot be read",
+    sdNone: "No card",
+    sdFree: (gb) => `${gb} GB free`,
+    sdLastBackup: "Last backup",
+    sdNoBackup: "No backup yet",
+    sdEncrypted: "Encrypted",
+    sdAuto: "Automatic backup",
+    sdPhotoFrame: "Photo frame on clock",
+    sdWallpaper: "Wallpaper behind Home",
+    sdBackupNow: "Back up now",
+    sdCheck: "Check card",
+    sdOpenUpload: "Send pictures",
+    sdUploadReady: "Upload server is open",
+    sdUploadCode: "Code",
+    sdUploadOpenLink: "Open uploader",
+    sdUploadReceived: (n) => `Received: ${n}`,
+    sdUploadNote: "Stays open while Send pictures is shown on the panel (same Wi-Fi).",
+    sdNeedCard: "Optional. Insert a FAT32 microSD card (8–32 GB) in the panel for backups and pictures.",
+    v3Needed: "Update this panel to the latest Dev build for live diagnostics, screen navigation, timer and SD card control.",
+    wallHint: "Tap Lights, Music or Boiler on a preview to toggle; tap other tiles to open on the screen.",
+    gateOpen: "Gate is open",
+    gateOpening: "Gate opening…",
+    gateClosing: "Gate closing…",
+    boilerOn: "Boiler on",
+    boilerMin: (m) => `Boiler, ${m} min`,
+    timerStrip: (t) => `Timer ${t}`,
+    stripMore: (n) => `, and ${n} more`,
+    tapToOpen: "Tap to open",
+    screens: {
+      launcher: "Home",
+      screensaver: "Clock",
+      lock: "Locked",
+      today: "Today",
+      climate: "Climate",
+      lights: "Lights",
+      music: "Music",
+      mail: "Inbox",
+      blinds: "Blinds",
+      boiler: "Boiler",
+      gate: "Gate",
+      scenes: "Scenes",
+      weather: "Weather",
+      sensors: "Sensors",
+      calendar: "Calendar",
+      lists: "Lists",
+      timer: "Timer",
+      timer_done: "Timer done",
+      all_off: "All off",
+      menu: "Apps",
+      settings: "Settings",
+      sdcard: "SD card",
+      sd_send: "Send pictures",
+      system: "System",
+      software: "Update",
+      diagnostics: "Diagnostics",
+      setup: "Setup",
+      ota: "Updating",
+    },
     apps: ["Climate", "Lights", "Music", "Inbox", "Blinds", "Scenes", "Weather", "Sensor", "Empty", "Boiler", "Gate"],
     dev: {
       climate: "Air conditioner",
@@ -254,10 +343,99 @@ const T = {
     confirmInstall: "לחיצה נוספת להתקנה",
     updateOldPanel: "עדכנו את המסך לגרסת ControlOS החדשה כדי להפעיל פעולות מרחוק.",
     bulkActions: "פעולות מהירות",
+    bulkOpenScreen: "פתיחת מסך",
+    installAll: (n) => `התקנת עדכונים (${n})`,
+    confirmInstallAll: (n) => `לחיצה נוספת לעדכון ${n}`,
     open: "פתוח",
     closed: "סגור",
     opening: "נפתח",
     closing: "נסגר",
+    system: "מערכת",
+    openScreen: "פתיחת מסך בפאנל",
+    currentScreen: "מוצג כעת",
+    lockNow: "נעילה",
+    locked: "נעול",
+    panelLocked: "המסך נעול — צריך לפתוח את הנעילה במסך כדי לעבור למסכים אחרים.",
+    timerHead: "טיימר במסך",
+    timerRunning: "פועל",
+    timerPaused: "מושהה",
+    timerIdle: "אין טיימר פעיל",
+    timerPause: "השהיה",
+    timerResume: "המשך",
+    timerReset: "איפוס",
+    timerCustomMin: "דקות",
+    timerStart: "התחלה",
+    diagnostics: "אבחון",
+    wifi: "Wi-Fi",
+    ipAddr: "כתובת IP",
+    uptime: "זמן פעולה",
+    loopTime: "זמן לולאה",
+    freeMem: "זיכרון פנוי",
+    psram: "PSRAM",
+    macAddr: "MAC",
+    esphomeVer: "ESPHome",
+    refreshStatus: "רענון נתונים",
+    sigWords: ["אין", "חלש", "סביר", "טוב", "מצוין"],
+    sdCard: "כרטיס זיכרון",
+    sdReady: "הכרטיס בפנים",
+    sdUnreadable: "הכרטיס לא קריא",
+    sdNone: "אין כרטיס",
+    sdFree: (gb) => `${gb} GB פנויים`,
+    sdLastBackup: "גיבוי אחרון",
+    sdNoBackup: "אין גיבוי עדיין",
+    sdEncrypted: "מוצפן בסיסמה",
+    sdAuto: "גיבוי אוטומטי",
+    sdPhotoFrame: "מסגרת תמונות בשעון",
+    sdWallpaper: "טפט מאחורי הבית",
+    sdBackupNow: "גבה עכשיו",
+    sdCheck: "בדיקת כרטיס",
+    sdOpenUpload: "שליחת תמונות",
+    sdUploadReady: "שרת ההעלאה פתוח",
+    sdUploadCode: "קוד",
+    sdUploadOpenLink: "פתיחת מסך ההעלאה",
+    sdUploadReceived: (n) => `התקבלו: ${n}`,
+    sdUploadNote: "נשאר פתוח כל עוד מסך שליחת התמונות פתוח בפאנל (באותו Wi-Fi).",
+    sdNeedCard: "לא חובה. מכניסים כרטיס microSD בפורמט FAT32 (8–32GB) לגיבויים ותמונות.",
+    v3Needed: "עדכנו את המסך לגרסת הפיתוח החדשה כדי לקבל אבחון חי, מעבר בין מסכים, טיימר ושליטה בכרטיס זיכרון.",
+    wallHint: "נגיעה באורות, מוזיקה או דוד בתצוגה מפעילה/מכבה; נגיעה בשאר האריחים פותחת אותם במסך.",
+    gateOpen: "השער פתוח",
+    gateOpening: "השער נפתח…",
+    gateClosing: "השער נסגר…",
+    boilerOn: "הדוד דולק",
+    boilerMin: (m) => `דוד, ${m} דק׳`,
+    timerStrip: (t) => `טיימר ${t}`,
+    stripMore: (n) => `, ועוד ${n}`,
+    tapToOpen: "נגיעה לפתיחה",
+    screens: {
+      launcher: "בית",
+      screensaver: "שעון",
+      lock: "נעול",
+      today: "היום",
+      climate: "מיזוג",
+      lights: "אורות",
+      music: "מוזיקה",
+      mail: "דואר",
+      blinds: "תריסים",
+      boiler: "דוד",
+      gate: "שער",
+      scenes: "תרחישים",
+      weather: "מזג אוויר",
+      sensors: "חיישנים",
+      calendar: "יומן",
+      lists: "רשימות",
+      timer: "טיימר",
+      timer_done: "נגמר הטיימר",
+      all_off: "כיבוי הכל",
+      menu: "אפליקציות",
+      settings: "הגדרות",
+      sdcard: "כרטיס זיכרון",
+      sd_send: "שליחת תמונות",
+      system: "מערכת",
+      software: "עדכון",
+      diagnostics: "אבחון",
+      setup: "הגדרה",
+      ota: "מעדכן",
+    },
     apps: ["מיזוג", "אורות", "מוזיקה", "דואר", "תריסים", "תרחישים", "מזג אוויר", "חיישן", "ריק", "דוד", "שער"],
     dev: {
       climate: "מזגן",
@@ -331,8 +509,66 @@ const svg = (path, s = 18) =>
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const APPS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10];
+const APP_SCREENS = { 0: "climate", 1: "lights", 2: "music", 3: "mail", 4: "blinds", 5: "scenes", 6: "weather", 7: "sensors", 9: "boiler", 10: "gate" };
+const NAV_SCREENS = [
+  "launcher", "screensaver", "today", "climate", "lights", "music", "weather", "blinds",
+  "boiler", "gate", "scenes", "calendar", "lists", "timer", "settings", "diagnostics",
+];
+const BULK_SCREENS = ["launcher", "screensaver", "today", "weather"];
+const TIMER_PRESETS = [1, 5, 10, 15, 30];
 const NIGHT_FROM = [20, 21, 22, 23, 0];
 const MORNING_FROM = [5, 6, 7, 8, 9];
+
+const formatMmss = (secs) => {
+  const s = Math.max(0, Math.floor(Number(secs) || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return h > 0
+    ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`
+    : `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+};
+
+const formatUptime = (secs, he) => {
+  const s = Math.max(0, Math.floor(Number(secs) || 0));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (he) {
+    if (d > 0) return `${d} ימים, ${h} שע׳`;
+    if (h > 0) return `${h} שע׳, ${m} דק׳`;
+    return `${m} דק׳`;
+  }
+  if (d > 0) return `${d}d ${h}h`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+};
+
+const signalBars = (rssi) => {
+  if (!rssi || rssi >= 0) return 0;
+  if (rssi >= -60) return 4;
+  if (rssi >= -70) return 3;
+  if (rssi >= -80) return 2;
+  return 1;
+};
+
+const boilerMinutesLeft = (raw) => {
+  if (!raw || raw === "unknown" || raw === "unavailable") return 0;
+  const s = String(raw).trim();
+  const hms = s.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
+  if (hms) {
+    const secs = hms[3] !== undefined ? +hms[1] * 3600 + +hms[2] * 60 + +hms[3] : +hms[1] * 60 + +hms[2];
+    return secs > 0 ? Math.ceil(secs / 60) : 0;
+  }
+  const ts = Date.parse(s);
+  if (!Number.isNaN(ts) && s.includes("-")) {
+    const secs = Math.floor((ts - Date.now()) / 1000);
+    return secs > 0 ? Math.ceil(secs / 60) : 0;
+  }
+  const num = Number(s);
+  if (!Number.isNaN(num) && num > 0) return Math.ceil(num);
+  return 0;
+};
 
 const parseNotes = (summary, he) => {
   const parts = String(summary || "").split("|").map((s) => s.trim()).filter(Boolean);
@@ -341,12 +577,15 @@ const parseNotes = (summary, he) => {
   return he && heLines.length ? heLines : enLines;
 };
 
-// Normalize v1 and v2 config payloads into a consistent shape
+// Normalize v1, v2, and v3 config payloads into a consistent shape
 const normalizeCfg = (raw) => {
   const c = structuredClone(raw || {});
   c.v = c.v || 1;
   c.channels = Boolean(c.channels);
   c.awake = c.awake !== false;
+  c.screen = c.screen || "";
+  c.locked = Boolean(c.locked);
+  c.lock_enabled = Boolean(c.lock_enabled);
   c.saver_widget = c.saver_widget ?? 1;
   c.night_clock = c.night_clock ?? 0;
   c.boiler_ring = Boolean(c.boiler_ring);
@@ -371,6 +610,36 @@ const normalizeCfg = (raw) => {
     channel: c.update?.channel ?? 0,
     auto: Boolean(c.update?.auto),
     summary: c.update?.summary || "",
+  };
+  c.timer = {
+    running: Boolean(c.timer?.running),
+    left: Number(c.timer?.left) || 0,
+    total: Number(c.timer?.total) || 0,
+    at: Date.now(),
+  };
+  c.sys = {
+    ip: c.sys?.ip || "",
+    ssid: c.sys?.ssid || "",
+    rssi: Number(c.sys?.rssi) || 0,
+    uptime: Number(c.sys?.uptime) || 0,
+    loop_ms: c.sys?.loop_ms ?? -1,
+    heap: Number(c.sys?.heap) || 0,
+    psram_free: Number(c.sys?.psram_free) || 0,
+    psram_total: Number(c.sys?.psram_total) || 0,
+    mac: c.sys?.mac || "",
+    esphome: c.sys?.esphome || "",
+  };
+  c.sd = {
+    card: c.sd?.card ?? 0,
+    free_mb: Number(c.sd?.free_mb) || 0,
+    backup_at: Number(c.sd?.backup_at) || 0,
+    auto: Boolean(c.sd?.auto),
+    locked: Boolean(c.sd?.locked),
+    photo_frame: Boolean(c.sd?.photo_frame),
+    wallpaper: Boolean(c.sd?.wallpaper),
+    upload_running: Boolean(c.sd?.upload_running),
+    upload_code: c.sd?.upload_code || "",
+    upload_received: Number(c.sd?.upload_received) || 0,
   };
   c.scenes = Array.from({ length: 4 }, (_, i) => ({
     entity: c.scenes?.[i]?.entity || "",
@@ -529,9 +798,21 @@ textarea{min-height:76px;resize:vertical}
 .fit{width:100%;max-width:480px;container-type:inline-size;aspect-ratio:1;position:relative}
 .screen{position:absolute;top:0;left:0;width:480px;height:480px;transform-origin:top left;transform:scale(calc(100cqw / 480px));border-radius:20px;overflow:hidden;background:#152056;color:#fff;direction:ltr}
 .screen.sky-day{background:#66A8E4;color:#0B1A33}.screen.sky-dusk{background:#3A3466;color:#fff}.screen.plain{background:#07080F;color:#fff}.screen.plain.light-theme{background:#F3F0F7;color:#15131F}
-.clock{position:absolute;top:14px;left:20px;font-size:76px;font-weight:600;line-height:1}.small .clock{font-size:52px}
+.clock{position:absolute;top:14px;left:20px;font-size:76px;font-weight:600;line-height:1}.small .clock{font-size:52px;top:18px}
 .screen.rtl .clock{left:auto;right:20px}
+.wxline{position:absolute;top:106px;left:24px;font-size:22px;font-weight:500;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.small .wxline{top:46px;left:176px;font-size:18px;max-width:216px}
+.screen.rtl .wxline{left:auto;right:24px}
+.screen.rtl.small .wxline{left:auto;right:176px}
+.strip{position:absolute;display:flex;align-items:center;gap:14px;padding:0 18px;font-weight:600;overflow:hidden}
+.strip-body{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.strip-title{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip-sub{font-size:14px;opacity:.85;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip.compact{gap:10px;padding:0 14px}.strip.compact .strip-title{font-size:17px}
 .tile{position:absolute;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;overflow:hidden;text-align:center;touch-action:none;user-select:none}
+.tile.interactive{cursor:pointer;transition:transform .1s,filter .12s}
+.tile.interactive:hover{filter:brightness(1.06)}
+.tile.interactive:active{transform:scale(.96)}
 .tile b{font-size:28px;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile b.long{font-size:16px}
 .tile span{font-size:13px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.sel{outline:5px solid #fff;outline-offset:2px;overflow:visible;box-shadow:0 0 0 9px #07080F}
@@ -555,12 +836,43 @@ textarea{min-height:76px;resize:vertical}
 .checkrow{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;min-height:36px}
 .notes{margin:4px 0 0;padding-inline-start:18px;font-size:13px;color:var(--low);display:flex;flex-direction:column;gap:4px}
 .upd-card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:22px;z-index:20;font-weight:500}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:22px;z-index:30;font-weight:500;max-width:calc(100vw - 32px);text-align:center}
 .menu{min-height:42px}
 .actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nav-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.nav-grid button{min-height:38px;padding:0 8px;font-size:13px;border-radius:14px}
 .scene-box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .wx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (max-width:960px){.page{flex-direction:column}aside{width:auto;border-inline-start:0;border-top:1px solid var(--line)}main{padding:14px}}
+.meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-tag{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--card2);color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+.pill-tag.timer{background:#FFAE55;color:#331A00;direction:ltr}
+.pill-tag.lock{background:var(--bad);color:#FFFFFF}
+.sig-bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;vertical-align:middle}
+.sig-bars i{display:block;width:3px;border-radius:1px;background:var(--line)}
+.sig-bars i.on{background:var(--ok)}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
+.kv span:first-child{color:var(--low)}
+.kv strong{font-weight:600;text-align:end;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer-big{font-size:34px;font-weight:700;letter-spacing:.02em;direction:ltr;line-height:1.1}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap}.preset-row button{flex:1;min-width:52px;min-height:38px;padding:0 8px;font-size:13px}
+.custom-timer{display:flex;gap:8px;align-items:center}.custom-timer input{flex:1;min-width:0}
+.upload-box{background:var(--card2);border:2px solid var(--accent);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.upload-code{font-size:28px;font-weight:700;letter-spacing:.18em;direction:ltr;text-align:center;padding:6px 10px;background:var(--bg);border-radius:12px;user-select:all}
+.upload-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border-radius:21px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:14px;text-decoration:none}
+.savebar{display:flex;gap:8px;flex-wrap:wrap}.savebar>button{flex:1}
+input[type=number]{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+@media (max-width:960px){
+  .page{flex-direction:column;overflow-x:hidden}
+  aside{width:auto;border-inline-start:0;border-top:1px solid var(--line);padding:16px 14px calc(86px + env(safe-area-inset-bottom))}
+  main{padding:14px;gap:14px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  button{min-height:44px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs>button{flex:0 0 auto;min-width:78px}
+  .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.22)}
+  .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+}
 `;
 
 class ControlOsPanels extends HTMLElement {
@@ -572,14 +884,20 @@ class ControlOsPanels extends HTMLElement {
     this.bulk = {}; // pending bulk settings
     this.bulkCopyFrom = "";
     this.bulkNotify = { title: "", message: "", urgent: false };
-    this.edit = null; // { id, cfg (draft), tab, sel, notify: { title, message, urgent } }
+    this.edit = null; // { id, cfg (draft), tab, sel, notify: { title, message, urgent }, timerMin: "5" }
     this.picker = null; // { key, q } for open searchable entity picker
-    this.confirmKey = ""; // 2-step confirmation key ("restart:id", "install:id", "bulk_restart")
+    this.confirmKey = ""; // 2-step confirmation key ("restart:id", "install:id", "bulk_restart", "bulk_install")
     this.pending = JSON.parse(localStorage.getItem("controlos-pending") || "{}");
+    this._lastMin = "";
+  }
+
+  connectedCallback() {
+    if (!this._tick) this._tick = setInterval(() => this.tickLive(), 1000);
   }
 
   set hass(hass) {
     this._hass = hass;
+    if (!this._tick) this._tick = setInterval(() => this.tickLive(), 1000);
     if (!this._unsub) {
       this._unsub = hass.connection.subscribeEvents((e) => this.report(e), "esphome.controlos_config");
       this._unsub.then(() => this.discover());
@@ -600,6 +918,8 @@ class ControlOsPanels extends HTMLElement {
   disconnectedCallback() {
     if (this._unsub) this._unsub.then((u) => u());
     this._unsub = null;
+    clearInterval(this._tick);
+    this._tick = null;
     clearTimeout(this._toastTimer);
     for (const p of this.panels.values()) {
       clearTimeout(p.timer);
@@ -607,6 +927,39 @@ class ControlOsPanels extends HTMLElement {
     }
     this.panels.clear();
     this.edit = null;
+  }
+
+  timerLeft(cfg) {
+    const t = cfg?.timer;
+    if (!t) return 0;
+    if (!t.running) return Math.max(0, t.left || 0);
+    const elapsed = Math.floor((Date.now() - (t.at || Date.now())) / 1000);
+    return Math.max(0, (t.left || 0) - Math.max(0, elapsed));
+  }
+
+  tickLive() {
+    if (!this._hass || !this.shadowRoot) return;
+    const now = new Date();
+    const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    if (hm !== this._lastMin) {
+      this._lastMin = hm;
+      this.shadowRoot.querySelectorAll(".clock").forEach((el) => (el.textContent = hm));
+    }
+    let expired = false;
+    for (const [id, p] of this.panels) {
+      if (!p.cfg?.timer?.running) continue;
+      const left = this.timerLeft(p.cfg);
+      const mmss = formatMmss(left);
+      this.shadowRoot.querySelectorAll(`[data-timer-live="${id}"]`).forEach((el) => {
+        el.textContent = el.dataset.timerFmt === "strip" ? this.t("timerStrip")(mmss) : mmss;
+      });
+      if (left <= 0 && !p.timerSynced) {
+        p.timerSynced = true;
+        expired = true;
+        this.ask(id);
+      }
+    }
+    if (expired) this.render();
   }
 
   found() {
@@ -664,10 +1017,41 @@ class ControlOsPanels extends HTMLElement {
     const wasSending = p.sending;
     clearTimeout(p.timer);
     clearTimeout(p.ack);
-    Object.assign(p, { cfg, state: "online", sending: false, deviceId: event.data.device_id });
-    if (this.edit && this.edit.id === id && wasSending) {
-      // Sync confirmed state back into the editor if nothing new was edited since send
-      this.edit.cfg = structuredClone(cfg);
+    Object.assign(p, { cfg, state: "online", sending: false, timerSynced: false, deviceId: event.data.device_id });
+    if (this.edit && this.edit.id === id) {
+      if (wasSending) {
+        // Sync confirmed state back into the editor after send
+        this.edit.cfg = structuredClone(cfg);
+      } else {
+        // Keep live telemetry fresh (current screen, timer, diagnostics, SD card/upload, update status)
+        // without clobbering any unsaved user draft edits
+        const d = this.edit.cfg;
+        d.v = cfg.v;
+        d.version = cfg.version;
+        d.channels = cfg.channels;
+        d.awake = cfg.awake;
+        d.screen = cfg.screen;
+        d.locked = cfg.locked;
+        d.lock_enabled = cfg.lock_enabled;
+        d.timer = structuredClone(cfg.timer);
+        d.sys = structuredClone(cfg.sys);
+        Object.assign(d.update, {
+          available: cfg.update.available,
+          version: cfg.update.version,
+          checking: cfg.update.checking,
+          failed: cfg.update.failed,
+          summary: cfg.update.summary,
+        });
+        Object.assign(d.sd, {
+          card: cfg.sd.card,
+          free_mb: cfg.sd.free_mb,
+          backup_at: cfg.sd.backup_at,
+          locked: cfg.sd.locked,
+          upload_running: cfg.sd.upload_running,
+          upload_code: cfg.sd.upload_code,
+          upload_received: cfg.sd.upload_received,
+        });
+      }
     }
     if (wasSending) this.toast(this.t("saved"));
     if (this.pending[id]) {
@@ -686,7 +1070,7 @@ class ControlOsPanels extends HTMLElement {
 
   mergePatch(a, b) {
     const out = { ...a, ...b };
-    for (const k of ["night", "wx", "update", "devices"]) {
+    for (const k of ["night", "wx", "update", "devices", "sd"]) {
       if (a?.[k] && b?.[k]) out[k] = { ...a[k], ...b[k] };
     }
     return out;
@@ -904,12 +1288,111 @@ class ControlOsPanels extends HTMLElement {
     return themeCls;
   }
 
-  screen(cfg, sel = -1) {
+  screenName(name) {
+    if (!name) return "";
+    return this.t("screens")?.[name] || name;
+  }
+
+  signalBarsHtml(rssi) {
+    const bars = signalBars(rssi);
+    return `<span class="sig-bars" title="${rssi ? `${rssi} dBm` : ""}">${[4, 7, 10, 12]
+      .map((h, i) => `<i class="${i < bars ? "on" : ""}" style="height:${h}px"></i>`)
+      .join("")}</span>`;
+  }
+
+  stripInfo(cfg) {
+    const d = cfg.devices || {};
+    const gs = d.gate ? this.stateOf(d.gate)?.state : "";
+    const gate = Boolean(d.gate) && (gs === "open" || gs === "opening" || gs === "closing");
+    const boiler = Boolean(d.boiler) && this.stateOf(d.boiler)?.state === "on";
+    const tLeft = cfg.timer?.running ? this.timerLeft(cfg) : 0;
+    const timing = tLeft > 0;
+    if (!gate && !boiler && !timing) return null;
+    const more = (gate ? 1 : 0) + (boiler ? 1 : 0) + (timing ? 1 : 0) - 1;
+    if (gate) {
+      const title = gs === "opening" ? this.t("gateOpening") : gs === "closing" ? this.t("gateClosing") : this.t("gateOpen");
+      return { kind: "gate", bg: HUE[4][0], ink: HUE[4][2], iconPath: ICONS[10], title, more };
+    }
+    if (boiler) {
+      const mins = boilerMinutesLeft(this.stateOf(d.boiler_time)?.state);
+      const title = mins > 0 ? this.t("boilerMin")(mins) : this.t("boilerOn");
+      return { kind: "boiler", bg: HUE[9][0], ink: HUE[9][2], iconPath: ICONS[9], title, more };
+    }
+    return {
+      kind: "timer",
+      bg: "#FFAE55",
+      ink: "#331A00",
+      iconPath: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+      title: this.t("timerStrip")(formatMmss(tLeft)),
+      more,
+    };
+  }
+
+  async wallTileTap(id, idx) {
+    const p = this.panels.get(id);
+    const tile = p?.cfg?.tiles?.[idx];
+    if (!p?.cfg || !tile) return;
+    const d = p.cfg.devices || {};
+    try {
+      if (tile.app === 1) {
+        const ent = p.cfg.light_switch_mode && d.light_switch ? d.light_switch : d.light;
+        if (ent) {
+          const dom = ent.split(".")[0];
+          await this._hass.callService(dom === "switch" ? "switch" : "light", "toggle", { entity_id: ent });
+          this.toast(this.friendly(ent));
+          return;
+        }
+      } else if (tile.app === 2 && d.media) {
+        await this._hass.callService("media_player", "media_play_pause", { entity_id: d.media });
+        this.toast(this.friendly(d.media));
+        return;
+      } else if (tile.app === 9 && d.boiler) {
+        const dom = d.boiler.split(".")[0];
+        await this._hass.callService(dom === "switch" ? "switch" : "homeassistant", "toggle", { entity_id: d.boiler });
+        this.toast(this.friendly(d.boiler));
+        return;
+      }
+      const scr = APP_SCREENS[tile.app];
+      if (scr && p.cfg.v >= 3 && this.hasAction(id)) {
+        await this.sendAction(id, `open:${scr}`);
+        return;
+      }
+    } catch {
+      this.toast(this.t("failed"));
+      return;
+    }
+    this.act("edit", { id });
+  }
+
+  screen(cfg, sel = -1, panelId = "", interactive = false) {
     const he = cfg.he;
     const light = cfg.theme === "light" || (cfg.theme === "auto" && this._hass.states["sun.sun"]?.state !== "below_horizon");
     const g = geo(cfg.grid, cfg.nav);
     const now = new Date();
     const left = (x, w) => (he ? 480 - x - w : x);
+    const editingHome = Boolean(this.edit && sel > -2);
+    const strip = editingHome ? null : this.stripInfo(cfg);
+    const low = g.rows < 4 && !cfg.nav;
+    const compact = !low || Boolean(strip);
+    const wxEnt = this.stateOf(this.weatherEntity());
+    const wxTemp = wxEnt?.attributes?.temperature;
+    const wxLine =
+      (low || !strip) && wxTemp != null
+        ? `<div class="wxline" dir="auto">${Math.round(wxTemp)}° ${esc(wxEnt.state || "")}</div>`
+        : "";
+    let stripHtml = "";
+    if (strip) {
+      const sx = low ? 12 : 176;
+      const sy = low ? 96 : 14;
+      const sw = low ? 456 : 218;
+      const sh = low ? 88 : 68;
+      const liveAttr = strip.kind === "timer" && panelId ? ` data-timer-live="${panelId}" data-timer-fmt="strip"` : "";
+      const sub = low ? `<span class="strip-sub">${esc(this.t("tapToOpen"))}${strip.more > 0 ? esc(this.t("stripMore")(strip.more)) : ""}</span>` : "";
+      stripHtml =
+        `<div class="strip${low ? "" : " compact"}" dir="${he ? "rtl" : "ltr"}" style="left:${left(sx, sw)}px;top:${sy}px;width:${sw}px;height:${sh}px;border-radius:${sh / 2}px;background:${strip.bg};color:${strip.ink}">` +
+        svg(strip.iconPath, low ? 28 : 20) +
+        `<div class="strip-body"><span class="strip-title"${liveAttr}>${esc(strip.title)}</span>${sub}</div></div>`;
+    }
     const tiles = cfg.tiles
       .map((t, i) => {
         if (!t.at || t.app === 8) return "";
@@ -919,8 +1402,9 @@ class ControlOsPanels extends HTMLElement {
         const w = g.w(q.w);
         const h = g.h(q.h);
         const roomy = h >= 100;
+        const inter = interactive && panelId ? ` data-act="walltile" data-panel="${panelId}"` : "";
         return (
-          `<div class="tile${i === sel ? " sel" : ""}" data-tile="${i}" style="left:${left(g.x(q.c), w)}px;top:${g.y(q.r)}px;width:${w}px;height:${h}px;background:${hue[light ? 1 : 0]};color:${hue[2]}">` +
+          `<div class="tile${i === sel ? " sel" : ""}${interactive && panelId ? " interactive" : ""}" data-tile="${i}"${inter} style="left:${left(g.x(q.c), w)}px;top:${g.y(q.r)}px;width:${w}px;height:${h}px;background:${hue[light ? 1 : 0]};color:${hue[2]}">` +
           (roomy || !big ? icon(t.app, 24) : "") +
           (big ? `<b dir="auto" class="${big.length > 6 ? "long" : ""}">${esc(big)}</b>` : "") +
           (small && (roomy || !big || w > 150) ? `<span dir="auto">${esc(small)}</span>` : "") +
@@ -930,7 +1414,7 @@ class ControlOsPanels extends HTMLElement {
       })
       .join("");
     let cells = "";
-    if (this.edit && sel > -2) {
+    if (editingHome) {
       for (let r = 0; r < g.rows; r++) {
         for (let c = 0; c < g.cols; c++) {
           if (fits(cfg, { c, r, w: 1, h: 1 }, [])) {
@@ -941,8 +1425,10 @@ class ControlOsPanels extends HTMLElement {
     }
     const navIcons = (he ? [...NAV_ICONS].reverse() : NAV_ICONS).map((p) => svg(p, 22)).join("");
     return (
-      `<div class="screen${he ? " rtl" : ""} ${this.skyClass(cfg, light)}${g.top < 192 ? " small" : ""}">` +
+      `<div class="screen${he ? " rtl" : ""} ${this.skyClass(cfg, light)}${compact ? " small" : ""}">` +
       `<div class="clock">${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}</div>` +
+      wxLine +
+      stripHtml +
       tiles +
       cells +
       (cfg.nav ? `<div class="navbar">${navIcons}</div>` : "") +
@@ -1068,10 +1554,20 @@ class ControlOsPanels extends HTMLElement {
         const on = this.chosen.has(id);
         const st = this.statusMeta(id, p);
         const ver = p.cfg?.version ? `<span class="badge${p.cfg.update?.available ? " upd" : ""}">${esc(p.cfg.version)}${p.cfg.update?.available ? " ↑" : ""}</span>` : "";
+        const pills = [];
+        if (p.cfg?.v >= 3) {
+          if (p.cfg.locked) pills.push(`<span class="pill-tag lock">${esc(this.t("locked"))}</span>`);
+          else if (p.cfg.screen) pills.push(`<span class="pill-tag">${esc(this.screenName(p.cfg.screen))}</span>`);
+          if (p.cfg.timer?.running && this.timerLeft(p.cfg) > 0) {
+            pills.push(`<span class="pill-tag timer" data-timer-live="${id}">${formatMmss(this.timerLeft(p.cfg))}</span>`);
+          }
+          if (p.cfg.sys?.rssi < 0) pills.push(`<span class="pill-tag">${this.signalBarsHtml(p.cfg.sys.rssi)}</span>`);
+        }
         return (
           `<section class="card${on ? " on" : ""}">` +
           `<div class="card-top"><label><input type="checkbox" data-change="choose" data-id="${id}" ${on ? "checked" : ""}><span>${esc(this.nameOf(id))}</span></label>${ver}</div>` +
-          `<div class="fit">${p.cfg ? this.screen(p.cfg, -2) : ""}</div>` +
+          `<div class="fit">${p.cfg ? this.screen(p.cfg, -2, id, true) : ""}</div>` +
+          (pills.length ? `<div class="meta-row">${pills.join("")}</div>` : "") +
           `<div class="foot"><p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p><button data-act="edit" data-id="${id}" ${p.cfg ? "" : "disabled"}>${this.t("edit")}</button></div>` +
           `</section>`
         );
@@ -1105,7 +1601,12 @@ class ControlOsPanels extends HTMLElement {
       },
     };
     const anyChannels = chosen.some((id) => this.panels.get(id).cfg.channels);
+    const updatableCount = chosen.filter((id) => {
+      const c = this.panels.get(id).cfg;
+      return c.channels && c.update?.available && this.hasAction(id);
+    }).length;
     const anyActions = chosen.some((id) => this.hasAction(id));
+    const anyV3 = chosen.some((id) => this.panels.get(id).cfg.v >= 3 && this.hasAction(id));
     const anyNotify = chosen.some((id) => this.hasNotify(id));
     const bulkDirty = Object.keys(this.bulk).length > 0;
     const copySrc = this.bulkCopyFrom && this.panels.get(this.bulkCopyFrom)?.cfg ? this.bulkCopyFrom : chosen[0] || "";
@@ -1122,6 +1623,9 @@ class ControlOsPanels extends HTMLElement {
         ? `<div class="section"><h3>${this.t("updates")}</h3>` +
           this.choice(this.t("channel"), "channel", [[0, this.t("stable")], [1, this.t("devChan")]], common.update.channel, "update") +
           this.choice(this.t("autoUpdate"), "auto", [[true, this.t("on")], [false, this.t("offw")]], common.update.auto, "update") +
+          (updatableCount > 0
+            ? `<button class="${this.confirmKey === "bulk_install" ? "danger" : "accent"}" data-act="bulkaction" data-cmd="install_update">${esc(this.confirmKey === "bulk_install" ? this.t("confirmInstallAll")(updatableCount) : this.t("installAll")(updatableCount))}</button>`
+            : "") +
           `</div>`
         : "";
       const actBox = anyActions
@@ -1131,7 +1635,13 @@ class ControlOsPanels extends HTMLElement {
           `<button data-act="bulkaction" data-cmd="identify">${this.t("identify")}</button>` +
           (anyChannels ? `<button data-act="bulkaction" data-cmd="check_update">${this.t("checkNow")}</button>` : "") +
           `<button class="${this.confirmKey === "bulk_restart" ? "danger" : ""}" data-act="bulkaction" data-cmd="restart">${this.t(this.confirmKey === "bulk_restart" ? "confirmRestart" : "restart")}</button>` +
-          `</div></div>`
+          `</div>` +
+          (anyV3
+            ? `<div class="field"><p class="low">${this.t("bulkOpenScreen")}</p><div class="row">` +
+              BULK_SCREENS.map((scr) => `<button data-act="bulkaction" data-cmd="open:${scr}">${esc(this.screenName(scr))}</button>`).join("") +
+              `</div></div>`
+            : "") +
+          `</div>`
         : "";
       const notifyBox = anyNotify
         ? `<div class="section"><h3>${this.t("notifyHead")}</h3>` +
@@ -1157,6 +1667,7 @@ class ControlOsPanels extends HTMLElement {
       `<main><div class="head">${this.menu()}<h1>${this.t("all")}</h1>` +
       (readyIds.length > 1 ? `<button class="ghostbtn" data-act="selectall">${this.t("selectAll")}</button>` : "") +
       `<button class="ghostbtn" data-act="refresh">${this.t("refresh")}</button></div>` +
+      (readyIds.length ? `<p class="low">${this.t("wallHint")}</p>` : "") +
       (this.panels.size ? `<div class="cards">${cards}</div>` : `<p class="low">${this.t("none")}</p>`) +
       `</main>${this.panels.size ? `<aside>${side}</aside>` : ""}`
     );
@@ -1168,11 +1679,11 @@ class ControlOsPanels extends HTMLElement {
 
   // ---- single-screen editor
   editor() {
-    const { id, cfg, tab, sel, notify } = this.edit;
+    const { id, cfg, tab, sel, notify, timerMin } = this.edit;
     const p = this.panels.get(id);
     const tile = cfg.tiles[sel];
     const st = this.statusMeta(id, p);
-    const tabs = ["home", "display", "sleep", "devices", "control"]
+    const tabs = ["home", "display", "sleep", "devices", "control", "system"]
       .map((k) => `<button class="${tab === k ? "solid" : ""}" data-act="tab" data-tab="${k}">${this.t(k)}</button>`)
       .join("");
     const others = [...this.panels].filter(([o, q]) => o !== id && q.cfg);
@@ -1241,11 +1752,14 @@ class ControlOsPanels extends HTMLElement {
         `</div></div>`;
     } else if (tab === "control") {
       const canAct = this.hasAction(id);
+      const isV3 = cfg.v >= 3;
       const rk = `restart:${id}`;
       const ik = `install:${id}`;
       const he = this._hass.language === "he";
       const upd = cfg.update;
       const notes = parseNotes(upd.summary, he);
+      const tLeft = this.timerLeft(cfg);
+      const tActive = cfg.timer.running || (cfg.timer.total > 0 && tLeft > 0 && tLeft < cfg.timer.total);
 
       side = `<div class="section"><h3>${this.t("quickActions")}</h3>`;
       if (canAct) {
@@ -1254,12 +1768,47 @@ class ControlOsPanels extends HTMLElement {
           `<button data-act="action" data-cmd="identify">${this.t("identify")}</button>` +
           `<button data-act="action" data-cmd="wake">${this.t("wake")}</button>` +
           `<button data-act="action" data-cmd="sleep">${this.t("sleepNow")}</button>` +
+          (isV3 && cfg.lock_enabled ? `<button data-act="action" data-cmd="lock">${this.t("lockNow")}</button>` : "") +
           `<button class="${this.confirmKey === rk ? "danger" : ""}" data-act="action" data-cmd="restart">${this.t(this.confirmKey === rk ? "confirmRestart" : "restart")}</button>` +
           `</div>`;
       } else {
         side += `<p class="low">${this.t("updateOldPanel")}</p>`;
       }
       side += `</div>`;
+
+      if (canAct && isV3) {
+        side +=
+          `<div class="section"><div class="foot"><h3>${this.t("openScreen")}</h3>` +
+          (cfg.screen ? `<span class="badge">${esc(this.screenName(cfg.screen))}</span>` : "") +
+          `</div>` +
+          (cfg.locked ? `<p class="warn">${this.t("panelLocked")}</p>` : "") +
+          `<div class="nav-grid">` +
+          NAV_SCREENS.map((scr) => {
+            const cur = cfg.screen === scr;
+            const dis = cfg.locked && scr !== "screensaver";
+            return `<button class="${cur ? "solid" : ""}" data-act="action" data-cmd="open:${scr}" ${dis ? "disabled" : ""}>${esc(this.screenName(scr))}</button>`;
+          }).join("") +
+          `</div></div>`;
+
+        side +=
+          `<div class="section"><div class="foot"><h3>${this.t("timerHead")}</h3>` +
+          `<span class="badge">${esc(cfg.timer.running ? this.t("timerRunning") : tActive ? this.t("timerPaused") : this.t("timerIdle"))}</span></div>` +
+          `<div class="upd-card">` +
+          (tActive
+            ? `<div class="timer-big" data-timer-live="${id}">${formatMmss(tLeft)}</div>` +
+              `<div class="row">` +
+              `<button class="accent" data-act="action" data-cmd="timer_toggle">${this.t(cfg.timer.running ? "timerPause" : "timerResume")}</button>` +
+              `<button data-act="action" data-cmd="timer_reset">${this.t("timerReset")}</button>` +
+              `</div>`
+            : "") +
+          `<div class="preset-row">` +
+          TIMER_PRESETS.map((m) => `<button data-act="action" data-cmd="timer_start:${m * 60}">${m} ${this.t("min")}</button>`).join("") +
+          `</div>` +
+          `<div class="custom-timer">` +
+          `<input type="number" min="1" max="1440" placeholder="${this.t("timerCustomMin")}" value="${esc(timerMin)}" data-input="timermin">` +
+          `<button class="solid" data-act="starttimer">${this.t("timerStart")}</button>` +
+          `</div></div></div>`;
+      }
 
       if (this.hasNotify(id)) {
         side +=
@@ -1298,17 +1847,97 @@ class ControlOsPanels extends HTMLElement {
           `</div>`;
       }
       side += `</div></div>`;
+    } else if (tab === "system") {
+      const isV3 = cfg.v >= 3;
+      const canAct = this.hasAction(id);
+      const he = this._hass.language === "he";
+      const sys = cfg.sys;
+      const sd = cfg.sd;
+      const onoff = [[true, this.t("on")], [false, this.t("offw")]];
+
+      if (!isV3) {
+        side = `<div class="section"><p class="low">${this.t("v3Needed")}</p></div>`;
+      } else {
+        const bars = signalBars(sys.rssi);
+        const sigText = sys.rssi < 0 ? `${sys.rssi} dBm · ${this.t("sigWords")[bars]}` : "--";
+        const heapText = sys.heap > 0 ? `${Math.round(sys.heap / 1024)} KB` : "--";
+        const psramText =
+          sys.psram_total > 0
+            ? `${(sys.psram_free / 1048576).toFixed(1)} / ${Math.round(sys.psram_total / 1048576)} MB`
+            : "--";
+        const loopText = sys.loop_ms >= 0 ? `${sys.loop_ms} ms` : "--";
+        const kv = (k, v) => `<div class="kv"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`;
+
+        side =
+          `<div class="section"><div class="foot"><h3>${this.t("diagnostics")}</h3>` +
+          `<button class="ghostbtn" data-act="refreshone">${this.t("refreshStatus")}</button></div>` +
+          `<div class="upd-card">` +
+          `<div class="kv"><span>${esc(this.t("wifi"))}</span><strong>${this.signalBarsHtml(sys.rssi)} ${esc(sys.ssid || "--")}</strong></div>` +
+          kv(this.t("currentScreen"), cfg.locked ? this.t("locked") : this.screenName(cfg.screen) || "--") +
+          kv("RSSI", sigText) +
+          kv(this.t("ipAddr"), sys.ip || "--") +
+          kv(this.t("uptime"), formatUptime(sys.uptime, he)) +
+          kv(this.t("loopTime"), loopText) +
+          kv(this.t("freeMem"), heapText) +
+          kv(this.t("psram"), psramText) +
+          kv(this.t("macAddr"), sys.mac || "--") +
+          kv(this.t("esphomeVer"), sys.esphome || "--") +
+          `</div></div>`;
+
+        const sdStatus = sd.card === 2 ? this.t("sdReady") : sd.card === 1 ? this.t("sdUnreadable") : this.t("sdNone");
+        const backupStr =
+          sd.backup_at > 0
+            ? new Date(sd.backup_at * 1000).toLocaleString(he ? "he-IL" : undefined, {
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : this.t("sdNoBackup");
+        const uploadUrl = sys.ip ? `http://${sys.ip}/` : "";
+
+        side +=
+          `<div class="section"><div class="foot"><h3>${this.t("sdCard")}</h3>` +
+          `<span class="badge${sd.card === 2 ? " upd" : ""}">${esc(sdStatus)}</span></div>` +
+          `<div class="upd-card">` +
+          (sd.card === 2
+            ? kv(this.t("sdFree")((sd.free_mb / 1024).toFixed(1)), sd.locked ? this.t("sdEncrypted") : "") +
+              kv(this.t("sdLastBackup"), backupStr)
+            : `<p class="low">${this.t("sdNeedCard")}</p>`) +
+          `<div class="row">` +
+          `<button data-act="action" data-cmd="sd_check" ${canAct ? "" : "disabled"}>${this.t("sdCheck")}</button>` +
+          (sd.card === 2 ? `<button data-act="action" data-cmd="sd_backup" ${canAct ? "" : "disabled"}>${this.t("sdBackupNow")}</button>` : "") +
+          `</div>` +
+          (sd.card === 2
+            ? `<button class="accent" data-act="action" data-cmd="open:sd_send" ${canAct && !cfg.locked ? "" : "disabled"}>${this.t("sdOpenUpload")}</button>`
+            : "") +
+          (sd.upload_running
+            ? `<div class="upload-box">` +
+              `<div class="foot"><strong>${esc(this.t("sdUploadReady"))}</strong><span class="badge">${esc(this.t("sdUploadReceived")(sd.upload_received))}</span></div>` +
+              `<p class="low">${this.t("sdUploadCode")}</p>` +
+              `<div class="upload-code">${esc(sd.upload_code || "----")}</div>` +
+              (uploadUrl
+                ? `<a class="upload-link" href="${esc(uploadUrl)}" target="_blank" rel="noopener">${esc(this.t("sdUploadOpenLink"))} (${esc(sys.ip)})</a>`
+                : "") +
+              `<p class="low">${this.t("sdUploadNote")}</p></div>`
+            : "") +
+          this.choice(this.t("sdAuto"), "auto", onoff, sd.auto, "sd") +
+          this.choice(this.t("sdPhotoFrame"), "photo_frame", onoff, sd.photo_frame, "sd") +
+          this.choice(this.t("sdWallpaper"), "wallpaper", onoff, sd.wallpaper, "sd") +
+          `</div></div>`;
+      }
     }
 
     const dirty = Object.keys(this.diff()).length > 0;
     return (
       `<main><div class="head">${this.menu()}<button data-act="back">${this.t("back")}</button><h1>${esc(this.nameOf(id))}</h1>` +
       (cfg.version ? `<span class="badge${cfg.update?.available ? " upd" : ""}">${esc(cfg.version)}</span>` : "") +
+      (cfg.v >= 3 && cfg.screen ? `<span class="pill-tag">${esc(cfg.locked ? this.t("locked") : this.screenName(cfg.screen))}</span>` : "") +
       `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p></div>` +
       `<div class="tabs">${tabs}</div>` +
-      `<div class="stage"><div class="fit">${this.screen(cfg, tab === "home" ? sel : -2)}</div></div>` +
+      `<div class="stage"><div class="fit">${this.screen(cfg, tab === "home" ? sel : -2, id, false)}</div></div>` +
       (tab === "home" ? `<p class="low">${this.t("hint")}</p>` : "") +
-      `<div class="row"><button data-act="discard" ${dirty ? "" : "disabled"}>${this.t("discard")}</button>` +
+      `<div class="savebar"><button data-act="discard" ${dirty ? "" : "disabled"}>${this.t("discard")}</button>` +
       `<button class="solid" data-act="sendone" ${dirty ? "" : "disabled"}>${this.t("sendOne")}</button></div></main>` +
       `<aside>${side}</aside>`
     );
@@ -1330,6 +1959,7 @@ class ControlOsPanels extends HTMLElement {
     subDiff("night", ["on", "level", "from", "morning"]);
     subDiff("wx", ["rain", "heat", "storm", "frost"]);
     subDiff("update", ["channel", "auto"]);
+    subDiff("sd", ["auto", "photo_frame", "wallpaper"]);
     const homeSig = (c) => JSON.stringify(c.tiles.map((t) => [t.app, t.size, (t.name || "").trim(), t.sensor]));
     if (homeSig(cfg) !== homeSig(old)) patch.tiles = this.tilesOf(cfg);
     const normScenes = (c) => c.scenes.map(({ entity, name }) => ({ entity, name: (name || "").trim() }));
@@ -1357,7 +1987,7 @@ class ControlOsPanels extends HTMLElement {
     if (!this._hass || this._drag || !this._unsub) return;
     if (this.edit && !this.panels.get(this.edit.id)?.cfg) this.edit = null;
     const active = this.shadowRoot.activeElement;
-    if (active && (active.tagName === "SELECT" || active.tagName === "TEXTAREA" || active.type === "text") && !this._force) return;
+    if (active && (active.tagName === "SELECT" || active.tagName === "TEXTAREA" || active.type === "text" || active.type === "number") && !this._force) return;
     const he = this._hass.language === "he";
     const dark = this.isDarkUi();
     const scroll = this.scrollTop;
@@ -1408,6 +2038,14 @@ class ControlOsPanels extends HTMLElement {
       for (const id of this.panels.keys()) this.ask(id);
       return this.redraw();
     }
+    if (act === "refreshone" && ed) {
+      this.ask(ed.id);
+      return this.redraw();
+    }
+    if (act === "walltile") {
+      this.wallTileTap(data.panel, Number(data.tile));
+      return;
+    }
     if (act === "selectall") {
       for (const [id, p] of this.panels) if (p.cfg) this.chosen.add(id);
       return this.redraw();
@@ -1425,7 +2063,9 @@ class ControlOsPanels extends HTMLElement {
         tab: "home",
         sel: -1,
         notify: { title: "", message: "", urgent: false },
+        timerMin: "5",
       };
+      this.ask(data.id);
     }
     if (act === "back") {
       this.picker = null;
@@ -1434,6 +2074,7 @@ class ControlOsPanels extends HTMLElement {
     if (act === "tab") {
       this.picker = null;
       ed.tab = data.tab;
+      if (data.tab === "system" || data.tab === "control") this.ask(ed.id);
     }
     if (act === "togglepicker") {
       this.picker = this.picker?.key === data.pkey ? null : { key: data.pkey, q: "" };
@@ -1516,6 +2157,11 @@ class ControlOsPanels extends HTMLElement {
       this.sendAction(ed.id, cmd);
       return this.redraw();
     }
+    if (act === "starttimer" && ed) {
+      const mins = Math.max(1, Math.min(1440, Math.round(Number(ed.timerMin) || 0)));
+      if (mins > 0) this.sendAction(ed.id, `timer_start:${mins * 60}`);
+      return this.redraw();
+    }
     if (act === "bulkaction") {
       const cmd = data.cmd;
       if (cmd === "restart") {
@@ -1525,7 +2171,24 @@ class ControlOsPanels extends HTMLElement {
         }
         this.confirmKey = "";
       }
-      for (const id of this.chosen) if (this.panels.get(id)?.cfg && this.hasAction(id)) this.sendAction(id, cmd);
+      if (cmd === "install_update") {
+        if (this.confirmKey !== "bulk_install") {
+          this.confirmKey = "bulk_install";
+          return this.redraw();
+        }
+        this.confirmKey = "";
+        for (const id of this.chosen) {
+          const c = this.panels.get(id)?.cfg;
+          if (c?.channels && c.update?.available && this.hasAction(id)) this.sendAction(id, "install_update");
+        }
+        return this.redraw();
+      }
+      for (const id of this.chosen) {
+        const c = this.panels.get(id)?.cfg;
+        if (!c || !this.hasAction(id)) continue;
+        if (cmd.startsWith("open:") && c.v < 3) continue;
+        this.sendAction(id, cmd);
+      }
       return this.redraw();
     }
     if (act === "sendnotify" && ed) {
@@ -1584,6 +2247,10 @@ class ControlOsPanels extends HTMLElement {
       this.bulkNotify.title = el.value;
       const b = this.shadowRoot.querySelector('[data-act="bulknotify"]');
       if (b) b.disabled = !(this.bulkNotify.title || this.bulkNotify.message);
+      return;
+    }
+    if (what === "timermin" && ed) {
+      ed.timerMin = el.value;
       return;
     }
     if (what === "bnmsg") {
