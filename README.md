@@ -68,6 +68,8 @@ If you prefer not to use HACS, you can still load the single JavaScript file dir
 
 ## Good to know
 
+- **Web UI** in the header shows the version of the JavaScript your browser loaded.
+  Each screen's firmware version is shown separately.
 - To name a screen ("Living room"), click the pencil icon next to its name in the editor (or rename its device in Home Assistant).
 - Previews are drawn by the browser using your live Home Assistant states; nothing is streamed
   from a panel.

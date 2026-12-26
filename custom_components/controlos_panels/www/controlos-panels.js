@@ -4,9 +4,15 @@
 // in esphome/model/remote.yaml, plus notify in platform/api.yaml); the panel replies with the
 // event esphome.controlos_config. Previews are drawn in the browser; nothing is streamed.
 
+// Stamped into the JavaScript bundle at release time.
+const WEB_VERSION = "3.0.0-dev.34.3";
+
 const T = {
   en: {
     all: "All screens",
+    webUI: "Web UI",
+    firmware: "Firmware",
+    localBuildName: "Local build",
     none: "No panels found. Update each panel to a ControlOS version with remote management and add it to Home Assistant through ESPHome.",
     refresh: "Refresh",
     selectAll: "Select all",
@@ -19,7 +25,6 @@ const T = {
     queued: "Queued — will send when connected",
     edit: "Edit",
     change: (n) => `Change ${n} screen${n === 1 ? "" : "s"}`,
-    pick: "Tick screens to change them together, or tap Edit on any screen.",
     theme: "Theme",
     dark: "Dark",
     light: "Light",
@@ -241,6 +246,9 @@ const T = {
     },
   },
   he: {
+    webUI: "ממשק ניהול",
+    firmware: "קושחה",
+    localBuildName: "גרסה מקומית",
     all: "כל המסכים",
     none: "לא נמצאו מסכים. צריך לעדכן כל מסך לגרסת ControlOS עם ניהול מרחוק, ולהוסיף אותו ל-Home Assistant דרך ESPHome.",
     refresh: "רענון",
@@ -254,7 +262,6 @@ const T = {
     queued: "ממתין בתור — יישלח כשיחזור",
     edit: "עריכה",
     change: (n) => (n === 1 ? "שינוי למסך אחד" : `שינוי ל-${n} מסכים`),
-    pick: "מסמנים מסכים כדי לשנות אותם יחד, או לוחצים עריכה על מסך.",
     theme: "ערכת צבעים",
     dark: "כהה",
     light: "בהיר",
@@ -787,13 +794,19 @@ button.accent{background:var(--accent);color:var(--accent-ink)}
 button.danger{background:var(--bad);color:#FFFFFF}
 button.ghostbtn{background:transparent;border:1px solid var(--line)}
 button:disabled{opacity:.42;cursor:default}
-main{flex:1;min-width:0;padding:24px;display:flex;flex-direction:column;gap:18px}
-aside{width:360px;flex:none;background:var(--card);padding:22px;display:flex;flex-direction:column;gap:16px;border-inline-start:1px solid var(--line)}
+main{flex:1;min-width:0;padding:clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:20px}
+aside{width:clamp(300px,30vw,400px);flex:none;background:var(--card);padding:24px;display:flex;flex-direction:column;gap:18px;border-inline-start:1px solid var(--line)}
 h1,h2,h3{margin:0;font-weight:600}
-h1{font-size:25px}h2{font-size:18px}h3{font-size:14px;color:var(--low);text-transform:uppercase;letter-spacing:.04em}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.2}h2{font-size:18px}h3{font-size:14px;color:var(--low);text-transform:uppercase;letter-spacing:.04em}
 .low{color:var(--low);font-size:13px;margin:0;line-height:1.4}
 .warn{color:var(--warn);font-size:12px;margin:0;line-height:1.35}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head h1{flex:1;min-width:140px}
+.app-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{flex:1;font-size:16px;font-weight:600}
+.web-version{display:inline-flex;align-items:center;gap:8px;color:var(--low);font-size:12px}
+.web-version bdi{background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums;user-select:all}
+.editor-head{flex-direction:column;align-items:stretch;gap:12px}
+.editor-head>button{align-self:flex-start}
 .title-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:140px}
 .title-wrap h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .title-wrap h1:hover{text-decoration:underline;text-underline-offset:4px}
@@ -803,12 +816,15 @@ h1{font-size:25px}h2{font-size:18px}h3{font-size:14px;color:var(--low);text-tran
 .rename-row{display:flex;align-items:center;gap:6px;flex:1;min-width:200px;flex-wrap:wrap}
 .rename-row input{flex:1;min-width:140px;min-height:38px;padding:6px 12px}
 .rename-row button{min-height:38px;padding:0 14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.card{background:var(--card);border:2px solid var(--card);border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card.on{border-color:var(--accent)}
+.card>.fit{background:var(--bg);border-radius:20px}
+.card>.foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card-top label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:18px;font-weight:600;cursor:pointer;min-width:0;flex:1}
 .card-top label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.firmware{display:inline-flex;align-items:center;gap:6px;color:var(--low);font-size:12px}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border-radius:7px;border:2px solid var(--line);background:var(--bg);cursor:pointer;flex:none;display:inline-grid;place-content:center}
 input[type=checkbox]:checked{border-color:var(--accent);background:var(--accent)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-bottom:2px}
@@ -822,11 +838,16 @@ input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:soli
 .section{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
 .section:first-child{padding-top:0;border-top:0}
 .row{display:flex;gap:6px;flex-wrap:wrap}.row>button{flex:1;padding:0 10px;white-space:nowrap}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs>button{flex:1;min-width:74px;padding:0 10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:4px;background:var(--card)}
+.tabs>button{flex:1;min-width:74px;padding:0 10px;border-radius:10px;background:transparent;color:var(--low)}
+.tabs>button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
 select,input[type=text],textarea{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
 textarea{min-height:76px;resize:vertical}
 .stage{display:flex;justify-content:center;min-width:0}
+.preview-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(10px,2vw,20px)}
+.preview-panel>.low{max-width:480px;margin:12px auto 0}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
 .fit{width:100%;max-width:480px;container-type:inline-size;aspect-ratio:1;position:relative}
 .screen{position:absolute;top:0;left:0;width:480px;height:480px;transform-origin:top left;transform:scale(calc(100cqw / 480px));border-radius:20px;overflow:hidden;background:#152056;color:#fff;direction:ltr}
 .screen.sky-day{background:#66A8E4;color:#0B1A33}.screen.sky-dusk{background:#3A3466;color:#fff}.screen.plain{background:#07080F;color:#fff}.screen.plain.light-theme{background:#F3F0F7;color:#15131F}
@@ -898,8 +919,10 @@ input[type=number]{width:100%;min-height:42px;border-radius:14px;border:1px soli
   .page{flex-direction:column;overflow-x:hidden}
   aside{width:auto;border-inline-start:0;border-top:1px solid var(--line);padding:16px 14px calc(86px + env(safe-area-inset-bottom))}
   main{padding:14px;gap:14px}
-  .cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .cards{gap:12px}
   button{min-height:44px}
+  .iconbtn,.rename-btn{min-height:44px}
+  .iconbtn{min-width:44px}
   .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
   .tabs::-webkit-scrollbar{display:none}
   .tabs>button{flex:0 0 auto;min-width:78px}
@@ -1687,13 +1710,25 @@ class ControlOsPanels extends HTMLElement {
     return out;
   }
 
+  appHeader() {
+    const version = WEB_VERSION === "local" ? this.t("localBuildName") : `v${WEB_VERSION}`;
+    return `<header class="app-header">${this.menu()}<span class="brand">ControlOS</span>` +
+      `<span class="web-version">${this.t("webUI")} <bdi dir="ltr">${esc(version)}</bdi></span></header>`;
+  }
+
+  firmwareBadge(version, updateAvailable) {
+    if (!version) return "";
+    return `<span class="firmware">${this.t("firmware")} ` +
+      `<bdi dir="ltr" class="badge${updateAvailable ? " upd" : ""}">${esc(version)}${updateAvailable ? " ↑" : ""}</bdi></span>`;
+  }
+
   // ---- wall of screens
   wall() {
     const cards = [...this.panels]
       .map(([id, p]) => {
         const on = this.chosen.has(id);
         const st = this.statusMeta(id, p);
-        const ver = p.cfg?.version ? `<span class="badge${p.cfg.update?.available ? " upd" : ""}">${esc(p.cfg.version)}${p.cfg.update?.available ? " ↑" : ""}</span>` : "";
+        const ver = this.firmwareBadge(p.cfg?.version, p.cfg?.update?.available);
         const pills = [];
         if (p.cfg?.v >= 3) {
           if (p.cfg.locked) pills.push(`<span class="pill-tag lock">${esc(this.t("locked"))}</span>`);
@@ -1712,12 +1747,12 @@ class ControlOsPanels extends HTMLElement {
               `</div>`
             : `<div class="card-top"><label><input type="checkbox" data-change="choose" data-id="${id}" ${on ? "checked" : ""}><span>${esc(this.nameOf(id))}</span></label>` +
               `<button class="iconbtn" data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}" aria-label="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 15)}</button>` +
-              `${ver}</div>`;
+              `</div>`;
         return (
           `<section class="card${on ? " on" : ""}">` +
           cardHead +
           `<div class="fit">${p.cfg ? this.screen(p.cfg, -2, id, true) : ""}</div>` +
-          (pills.length ? `<div class="meta-row">${pills.join("")}</div>` : "") +
+          (ver || pills.length ? `<div class="meta-row">${ver}${pills.join("")}</div>` : "") +
           `<div class="foot"><p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p><button data-act="edit" data-id="${id}" ${p.cfg ? "" : "disabled"}>${this.t("edit")}</button></div>` +
           `</section>`
         );
@@ -1810,17 +1845,15 @@ class ControlOsPanels extends HTMLElement {
         updBox +
         actBox +
         notifyBox;
-    } else {
-      side = `<p class="low">${this.t("pick")}</p>`;
     }
 
     return (
-      `<main><div class="head">${this.menu()}<h1>${this.t("all")}</h1>` +
+      `<main>${this.appHeader()}<div class="head"><h1>${this.t("all")}</h1>` +
       (readyIds.length > 1 ? `<button class="ghostbtn" data-act="selectall">${this.t("selectAll")}</button>` : "") +
       `<button class="ghostbtn" data-act="refresh">${this.t("refresh")}</button></div>` +
       (readyIds.length ? `<p class="low">${this.t("wallHint")}</p>` : "") +
-      (this.panels.size ? `<div class="cards">${cards}</div>` : `<p class="low">${this.t("none")}</p>`) +
-      `</main>${this.panels.size ? `<aside>${side}</aside>` : ""}`
+      (this.panels.size ? `<div class="cards">${cards}</div>` : `<div class="empty"><p class="low">${this.t("none")}</p></div>`) +
+      `</main>${side ? `<aside>${side}</aside>` : ""}`
     );
   }
 
@@ -1835,7 +1868,7 @@ class ControlOsPanels extends HTMLElement {
     const tile = cfg.tiles[sel];
     const st = this.statusMeta(id, p);
     const tabs = ["home", "display", "sleep", "devices", "control", "system"]
-      .map((k) => `<button class="${tab === k ? "solid" : ""}" data-act="tab" data-tab="${k}">${this.t(k)}</button>`)
+      .map((k) => `<button aria-pressed="${tab === k}" data-act="tab" data-tab="${k}">${this.t(k)}</button>`)
       .join("");
     const others = [...this.panels].filter(([o, q]) => o !== id && q.cfg);
     let side = "";
@@ -2090,13 +2123,13 @@ class ControlOsPanels extends HTMLElement {
         `<button class="ghostbtn rename-btn" data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 14)}${esc(this.t("rename"))}</button>` +
         `</div>`;
     return (
-      `<main><div class="head">${this.menu()}<button data-act="back">${this.t("back")}</button>${titleHtml}` +
-      (cfg.version ? `<span class="badge${cfg.update?.available ? " upd" : ""}">${esc(cfg.version)}</span>` : "") +
+      `<main>${this.appHeader()}<div class="head editor-head"><button class="ghostbtn" data-act="back">${this.t("back")}</button>${titleHtml}<div class="meta-row">` +
+      this.firmwareBadge(cfg.version, cfg.update?.available) +
       (cfg.v >= 3 && cfg.screen ? `<span class="pill-tag">${esc(cfg.locked ? this.t("locked") : this.screenName(cfg.screen))}</span>` : "") +
-      `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p></div>` +
+      `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p></div></div>` +
       `<div class="tabs">${tabs}</div>` +
-      `<div class="stage"><div class="fit">${this.screen(cfg, sel, id, false)}</div></div>` +
-      `<p class="low">${this.t("hint")}</p>` +
+      `<div class="preview-panel"><div class="stage"><div class="fit">${this.screen(cfg, sel, id, false)}</div></div>` +
+      `<p class="low">${this.t("hint")}</p></div>` +
       `<div class="savebar"><button data-act="discard" ${dirty ? "" : "disabled"}>${this.t("discard")}</button>` +
       `<button class="solid" data-act="sendone" ${dirty ? "" : "disabled"}>${this.t("sendOne")}</button></div></main>` +
       `<aside>${side}</aside>`
