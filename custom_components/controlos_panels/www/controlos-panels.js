@@ -5,7 +5,7 @@
 // event esphome.controlos_config. Previews are drawn in the browser; nothing is streamed.
 
 // Stamped into the JavaScript bundle at release time.
-const WEB_VERSION = "3.0.0-dev.39";
+const WEB_VERSION = "3.0.0-dev.41";
 // The packaged brand icon at header size, embedded for standalone installs.
 const BRAND_ICON = "data:image/webp;base64,UklGRkgEAABXRUJQVlA4WAoAAAAQAAAALwAALwAAQUxQSBoBAAABkGNte2I3r/SPmb0BqKizlxFmxoo34dJuvZIw0yaYmVPHV5r/C865ozZNREwAfw+V0WqsAs0NGJya7fr0EGCNjP7D517/UNfX3148PoQ1MDbfV+uPdxH/YSxLOdfeZk7SChb+MJaVa7VeJ61igLFByVWgd7QLI4SBJ55VZO1vRkOoOKisQrNOUBkXPRXjt4kMvpWX4vo6DtPrJfk8zKkcSUswW9bi/3hzZS3BTKccly/A0PuSvk8QueyplOz3iBXHlIvRWaoQhl56XUbtH8ZDwNiujpfgHR3CAGNFqW6vTlrDAIKxKqXs3j33nKQ1LPwBkb3P1Pqro8TAP42REze+tPH19pkJIk0NmJhb7Pr8JGA0D1Wk1VgF/g5WUDggCAMAAJAPAJ0BKjAAMAA+VSSORaOiIRVargA4BUS2AE6Zb2CgqHvH3L4dwulgD1QeV3slfooepDeXPQA/Z3rVfK7uare5h2ZmPkD+pPYG/VDfK2W9ZQylYOND3+I6YcZHL7fFU4sVuJBRy7YdlKhSVsFgjR/gU+GLRlY/jVj5woLe/MSrTore/hgA/v98keGYTc+mtq9lsVavg2XfDCv6/sKSgHJfWV/NjRGo5NvXVfFCT5F+OsO4yt1/eeJ2Ups8FFL0c+2EJfFD53beMMm2GwYOhhkWn9Mfg0S+13PNwB8X1wSt0CkKZ38g8OF+8dTv7zXVNghuzDFIU9b309HSpgUvpzemP4h5IAXLh9y5B3abCahU3nFUGg01+DftFRMFjPI/TCjbhHJgX9QmF6swO9/8H2Tsv39asK2/tWOWexACfPDtKgTcSZNt8/+KYJ/nQjVHvtR/lsx339vymnSsRkzy4opAl3Z/jf/9QXc+1ffB1ys8SJnd2AS4IoAr0VtKzJTTkvEAxl3ZQ/Jn/jCdx/fzpnzFy9D8+NkkBPfNnP4ffRqBAyVnakzB+wBMbOSii+CRf0PZ6KDc/+MX9hpQFIRluGRdOH/BUi4p5tczLtv/l2omWWlaQd+4ZUsPNn3BfrND4iUHQbyutQX6fuYD84IE8sI5WLFAjUeHQvUrGeJ4XD3nv2/aqeJfEICAVyw3+FEPW/L46i1jTHXeId4D/8HkWzrNgwhIF2mBBoWl7neN1hxa5yqs4lxK3t/LNd/45x8bawsDDswj1jCNZlRFw8S896anVx0fR5TnNYwJ30AmJG/z9TYtph9agTOiKwtKrrLUntbQLQz+bQH/BBjguty1OEv/IzZMWug5e0dPZ8j/QiLHXyFXydLkFYsf+/zc/GcEMU6c5qKolRyRrZ+hybjy70DAJZQETw8OSZNqRcJ0Py5IySur7NxodYO3Ug1zHAUAi5gzbX0MjEsQ/nlZK5MQkeMicF2YTHccKn643pKapKBmGpDHZnuXxIs/TW+J1alFQZ217iGsVYAA";
 
@@ -204,6 +204,29 @@ const T = {
     renamed: "Name updated",
     renameFailed: "Could not rename screen",
     screens: {
+      splash: "Starting",
+      climate_air: "Climate: air",
+      lights_rgb: "Light color",
+      sensor_history: "Sensor history",
+      todo_add: "Add to list",
+      timer_custom: "Custom timer",
+      sd_password: "Backup password",
+      wx_settings: "Weather alerts",
+      setup_appearance: "Appearance",
+      sleep_settings: "Sleep",
+      night: "Night dimming",
+      find: "Find my phone",
+      screen_lock: "Screen lock",
+      customize_home: "Arrange Home",
+      home_rename: "Rename tile",
+      wifi_saved: "Saved Wi-Fi",
+      setup_wifi: "Wi-Fi setup",
+      setup_wifi_password: "Wi-Fi password",
+      setup_wifi_connecting: "Connecting to Wi-Fi",
+      setup_ha: "Home Assistant setup",
+      setup_entities: "Choose devices",
+      debug_pin: "Debug PIN",
+      debug: "Debug",
       launcher: "Home",
       rooms: "Rooms",
       screensaver: "Clock",
@@ -445,6 +468,29 @@ const T = {
     renamed: "השם עודכן",
     renameFailed: "לא הצלחנו לשנות את השם",
     screens: {
+      splash: "הפעלה",
+      climate_air: "אקלים: אוויר",
+      lights_rgb: "צבע תאורה",
+      sensor_history: "היסטוריית חיישן",
+      todo_add: "הוספה לרשימה",
+      timer_custom: "טיימר מותאם",
+      sd_password: "סיסמת גיבוי",
+      wx_settings: "התראות מזג אוויר",
+      setup_appearance: "מראה",
+      sleep_settings: "שינה",
+      night: "עמעום לילה",
+      find: "מציאת הטלפון",
+      screen_lock: "נעילת מסך",
+      customize_home: "סידור הבית",
+      home_rename: "שינוי שם אריח",
+      wifi_saved: "רשתות שמורות",
+      setup_wifi: "הגדרת Wi-Fi",
+      setup_wifi_password: "סיסמת Wi-Fi",
+      setup_wifi_connecting: "מתחבר ל-Wi-Fi",
+      setup_ha: "הגדרת Home Assistant",
+      setup_entities: "בחירת מכשירים",
+      debug_pin: "קוד Debug",
+      debug: "Debug",
       launcher: "בית",
       rooms: "חדרים",
       screensaver: "שעון",
@@ -792,26 +838,31 @@ const rearrange = (cfg) => {
 const CSS = `
 :host{display:block;height:100vh;height:100dvh;overflow:auto;background:var(--primary-background-color,transparent)}
 *{box-sizing:border-box}
-.page{--bg:#07080F;--card:#14131F;--card2:#1F1D2B;--ink:#F5F3FF;--low:#A9A6BC;--line:#2C2A3B;--accent:#7CC3FA;--accent-ink:#06202F;--ok:#4DBE5F;--warn:#FFC83D;--bad:#FF6B5E;
-  color-scheme:dark;min-height:100%;display:flex;background:var(--bg);color:var(--ink);font-family:Rubik,var(--ha-font-family-body,system-ui),sans-serif}
-.page.lightui{--bg:#F3F0F7;--card:#FFFFFF;--card2:#E7E3EF;--ink:#15131F;--low:#55526A;--line:#CFCADB;--accent:#1668A8;--accent-ink:#FFFFFF;--ok:#258A38;--warn:#B87800;--bad:#C8332B;color-scheme:light}
+.page{--bg:var(--primary-background-color,#111111);--card:var(--card-background-color,#1C1C1C);--ink:var(--primary-text-color,#E1E1E1);--low:var(--secondary-text-color,#A0A0A0);--line:var(--divider-color,#333333);--accent:var(--primary-color,#03A9F4);--accent-ink:var(--text-primary-color,#FFFFFF);--ok:var(--success-color,#43A047);--warn:var(--warning-color,#FFA600);--bad:var(--error-color,#DB4437);
+  color-scheme:dark;min-height:100%;display:flex;background:var(--bg);color:var(--ink);font-family:var(--ha-font-family-body,Roboto,Rubik,system-ui,sans-serif)}
+.page.lightui{--bg:var(--primary-background-color,#FAFAFA);--card:var(--card-background-color,#FFFFFF);--ink:var(--primary-text-color,#212121);--low:var(--secondary-text-color,#5F6368);--line:var(--divider-color,#E0E0E0);color-scheme:light}
+.page{--card2:color-mix(in srgb,var(--ink) 8%,var(--card));--soft:color-mix(in srgb,var(--accent) 14%,var(--card))}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:var(--card2);min-height:42px;padding:0 15px;border-radius:21px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:opacity .12s}
 button:hover:not(:disabled){opacity:.9}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-button.solid{background:var(--ink);color:var(--bg)}
+button.solid{background:var(--accent);color:var(--accent-ink)}
 button.accent{background:var(--accent);color:var(--accent-ink)}
 button.danger{background:var(--bad);color:#FFFFFF}
 button.ghostbtn{background:transparent;border:1px solid var(--line)}
 button:disabled{opacity:.42;cursor:default}
-main{flex:1;min-width:0;padding:clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:20px}
+main{--pad:clamp(12px,2vw,24px);flex:1;min-width:0;padding:0 var(--pad) var(--pad);display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{margin:0;font-weight:600}
 h1{font-size:clamp(24px,3vw,32px);line-height:1.2}h2{font-size:18px}h3{font-size:14px;color:var(--low);text-transform:uppercase;letter-spacing:.04em}
 .low{color:var(--low);font-size:13px;margin:0;line-height:1.4}
 .warn{color:var(--warn);font-size:12px;margin:0;line-height:1.35}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head h1{flex:1;min-width:140px}
-.app-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.brand{flex:1;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+.app-header{position:sticky;top:0;z-index:10;margin:0 calc(-1*var(--pad));background:var(--app-header-background-color,var(--card));color:var(--app-header-text-color,var(--ink));border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:56px;padding:4px var(--pad)}
+.bar .brand{flex:1 1 150px;display:flex;align-items:center;gap:10px;font-size:20px;min-width:150px}
+.bar .brand bdi{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .brand img{flex:none}
+.bar button{background:transparent;color:inherit}
 .web-version{display:inline-flex;align-items:center;gap:8px;color:var(--low);font-size:12px}
 .web-version bdi{background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums;user-select:all}
 .editor-head{flex-direction:column;align-items:stretch;gap:12px}
@@ -825,8 +876,22 @@ h1{font-size:clamp(24px,3vw,32px);line-height:1.2}h2{font-size:18px}h3{font-size
 .rename-row{display:flex;align-items:center;gap:6px;flex:1;min-width:200px;flex-wrap:wrap}
 .rename-row input{flex:1;min-width:140px;min-height:38px;padding:6px 12px}
 .rename-row button{min-height:38px;padding:0 14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.column{display:flex;flex-direction:column;gap:8px;min-width:0}
+.column.off>.card>.fit{opacity:.55}
+.column .fit{max-width:340px;margin-inline:auto}
+.column>.card-top,.column>.rename-row{min-height:42px}
+.hatiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hatile{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;text-align:start;justify-content:flex-start;min-height:60px}
+button.hatile{border-radius:12px;background:var(--card)}
+.hatile.wide{grid-column:1/-1}
+.hatile>i{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.hatile>span{display:flex;flex-direction:column;min-width:0;flex:1}
+.hatile small{font-size:12px;color:var(--low);font-weight:400}
+.hatile b{font-size:14px;font-weight:500}
+.hatile select{border:0;background:transparent;min-height:24px;padding:0;font-size:14px;font-weight:500;width:100%}
+.hatile select option{background:var(--card);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card.on{border-color:var(--accent)}
 .card>.fit{background:var(--bg);border-radius:20px}
 .card>[data-act="edit"]{margin-top:auto}
@@ -850,19 +915,20 @@ input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:soli
 .section{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
 .section:first-child{padding-top:0;border-top:0}
 .row{display:flex;gap:6px;flex-wrap:wrap}.row>button{flex:1;padding:0 10px;white-space:nowrap}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:4px;background:var(--card)}
-.tabs>button{flex:1;min-width:74px;padding:0 10px;border-radius:10px;background:transparent;color:var(--low)}
-.tabs>button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 var(--pad)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs>button{flex:0 0 auto;min-width:72px;padding:0 14px;height:48px;border-radius:0;background:transparent;border-bottom:2px solid transparent;color:inherit;opacity:.72}
+.tabs>button[aria-pressed="true"]{opacity:1;border-bottom-color:currentColor}
 input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
 select,input[type=text],textarea{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
 textarea{min-height:76px;resize:vertical}
 .stage{display:flex;justify-content:center;min-width:0}
-.preview-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(10px,2vw,20px)}
+.preview-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(10px,2vw,20px)}
 .preview-panel>.low{max-width:480px;margin:12px auto 0}
-.settings-panel{display:flex;flex-direction:column;gap:16px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2vw,24px)}
+.settings-panel{display:flex;flex-direction:column;gap:16px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2vw,24px)}
 .home-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px;align-items:start}
 .preview-toggle{align-self:flex-start}
-.empty{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
 .fit{width:100%;max-width:480px;container-type:inline-size;aspect-ratio:1;position:relative}
 .screen{position:absolute;top:0;left:0;width:480px;height:480px;transform-origin:top left;transform:scale(calc(100cqw / 480px));border-radius:20px;overflow:hidden;background:#152056;color:#fff;direction:ltr}
 .screen.sky-day{background:#66A8E4;color:#0B1A33}.screen.sky-dusk{background:#3A3466;color:#fff}.screen.plain{background:#07080F;color:#fff}.screen.plain.light-theme{background:#F3F0F7;color:#15131F}
@@ -931,20 +997,18 @@ textarea{min-height:76px;resize:vertical}
 .savebar{display:flex;gap:8px;flex-wrap:wrap}.savebar>button{flex:1}
 input[type=number]{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
 @media (max-width:960px){
-  .page{flex-direction:column;overflow-x:hidden}
-  main{padding:14px;gap:14px}
+  .page{flex-direction:column;overflow-x:clip}
+  main{gap:12px}
   main:has(.savebar){padding-bottom:calc(86px + env(safe-area-inset-bottom))}
   .cards{gap:12px}
   button{min-height:44px}
   .iconbtn,.rename-btn{min-height:44px}
   .iconbtn{min-width:44px}
-  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
-  .tabs::-webkit-scrollbar{display:none}
-  .tabs>button{flex:0 0 auto;min-width:78px}
   .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.22)}
   .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
 }
 @media (max-width:700px){
+  .web-version>span{display:none}
   .home-workspace{grid-template-columns:minmax(0,1fr)}
 }
 `;
@@ -1730,16 +1794,54 @@ class ControlOsPanels extends HTMLElement {
     return out;
   }
 
-  appHeader() {
+  appHeader({ title = "ControlOS", back = false, actions = "", tabs = "" } = {}) {
     const version = WEB_VERSION === "local" ? this.t("localBuildName") : `v${WEB_VERSION}`;
-    return `<header class="app-header">${this.menu()}<span class="brand"><img src="${BRAND_ICON}" width="28" height="28" alt="">ControlOS</span>` +
-      `<span class="web-version">${this.t("webUI")} <bdi dir="ltr">${esc(version)}</bdi></span></header>`;
+    const lead = back
+      ? `<button class="iconbtn" data-act="back" title="${esc(this.t("back"))}" aria-label="${esc(this.t("back"))}">${svg(this._hass.language === "he" ? '<path d="M5 12h14M13 6l6 6-6 6"/>' : '<path d="M19 12H5M11 6l-6 6 6 6"/>', 20)}</button>`
+      : this.menu();
+    return `<header class="app-header"><div class="bar">${lead}<span class="brand"><img src="${BRAND_ICON}" width="28" height="28" alt=""><bdi>${esc(title)}</bdi></span>` +
+      actions + `<span class="web-version"><span>${this.t("webUI")}</span><bdi dir="ltr">${esc(version)}</bdi></span></div>` +
+      (tabs ? `<nav class="tabs">${tabs}</nav>` : "") + `</header>`;
   }
 
   firmwareBadge(version, updateAvailable) {
     if (!version) return "";
     return `<span class="firmware">${this.t("firmware")} ` +
       `<bdi dir="ltr" class="badge${updateAvailable ? " upd" : ""}">${esc(version)}${updateAvailable ? " ↑" : ""}</bdi></span>`;
+  }
+
+  // The things changed every day, sent the moment they are picked
+  quickTiles(id, cfg) {
+    const tile = (path, label, control, wide = false) =>
+      `<label class="hatile${wide ? " wide" : ""}"><i>${svg(path, 18)}</i><span><small>${esc(label)}</small>${control}</span></label>`;
+    const select = (what, label, options, current) =>
+      `<select data-change="${what}" data-id="${id}" aria-label="${esc(`${label} · ${this.nameOf(id)}`)}">` +
+      options.map(([v, text, off]) => `<option value="${v}" ${String(current) === String(v) ? "selected" : ""} ${off ? "disabled" : ""}>${esc(text)}</option>`).join("") +
+      `</select>`;
+    const time = (n) => (n === 0 ? this.t("never") : n < 60 ? `${n} ${this.t("sec")}` : `${n / 60} ${this.t("min")}`);
+    const canAct = this.hasAction(id);
+    let out = "";
+    if (cfg.brightness != null) {
+      out += tile('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/>',
+        `${this.t("brightness")} ${cfg.brightness}%`,
+        `<input type="range" min="5" max="100" value="${cfg.brightness}" data-change="quick_brightness" data-id="${id}" aria-label="${esc(`${this.t("brightness")} · ${this.nameOf(id)}`)}">`, true);
+    }
+    out += tile('<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>', this.t("theme"),
+      select("quick_theme", this.t("theme"), [["auto", this.t("auto")], ["light", this.t("light")], ["dark", this.t("dark")]], cfg.theme));
+    const savers = [...new Set([30, 60, 300, 0, cfg.saver].filter((n) => n != null))];
+    out += tile('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', this.t("saver"),
+      select("quick_saver", this.t("saver"), savers.map((n) => [n, time(n)]), cfg.saver));
+    if (canAct && cfg.v >= 3) {
+      const screens = cfg.screen && !NAV_SCREENS.includes(cfg.screen) ? [cfg.screen, ...NAV_SCREENS] : NAV_SCREENS;
+      out += tile('<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/>', this.t("currentScreen"),
+        select("quick_screen", this.t("currentScreen"),
+          screens.map((scr) => [scr, this.screenName(scr), cfg.locked && scr !== "screensaver"]), cfg.screen));
+    }
+    if (canAct && cfg.lock_enabled) {
+      out += `<button class="hatile" data-act="quicklock" data-id="${id}" ${cfg.locked ? "disabled" : ""}><i>${svg('<path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/>', 18)}</i>` +
+        `<span><b>${esc(this.t(cfg.locked ? "locked" : "lockNow"))}</b></span></button>`;
+    }
+    return `<div class="hatiles">${out}</div>`;
   }
 
   // ---- wall of screens
@@ -1771,12 +1873,15 @@ class ControlOsPanels extends HTMLElement {
               `<button class="iconbtn" data-act="startrename" data-id="${id}" title="${esc(this.t("rename"))}" aria-label="${esc(this.t("rename"))}">${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 15)}</button>` +
               `</div>`;
         return (
-          `<section class="card${on ? " on" : ""}">` +
+          `<section class="column${p.state === "offline" ? " off" : ""}">` +
           cardHead +
-          (ver || pills.length ? `<div class="meta-row">${ver}${pills.join("")}</div>` : "") +
-          `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p>` +
+          `<div class="card${on ? " on" : ""}">` +
           `<div class="fit">${p.cfg ? this.screen(p.cfg, -2, id, true) : ""}</div>` +
+          `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p>` +
+          (ver || pills.length ? `<div class="meta-row">${ver}${pills.join("")}</div>` : "") +
           `<button class="ghostbtn" data-act="edit" data-id="${id}" ${p.cfg ? "" : "disabled"}>${this.t("edit")}</button>` +
+          `</div>` +
+          (p.cfg ? this.quickTiles(id, p.cfg) : "") +
           `</section>`
         );
       })
@@ -1785,10 +1890,11 @@ class ControlOsPanels extends HTMLElement {
     const readyIds = [...this.panels].filter(([, p]) => p.cfg).map(([id]) => id);
     const count = this.selectedIds().length;
 
+    const actions =
+      (readyIds.length > 1 ? `<button data-act="selectall">${this.t("selectAll")}</button>` : "") +
+      `<button data-act="refresh">${this.t("refresh")}</button>`;
     return (
-      `<main>${this.appHeader()}<div class="head"><h1>${this.t("all")}</h1>` +
-      (readyIds.length > 1 ? `<button class="ghostbtn" data-act="selectall">${this.t("selectAll")}</button>` : "") +
-      `<button class="ghostbtn" data-act="refresh">${this.t("refresh")}</button></div>` +
+      `<main>${this.appHeader({ actions })}` +
       (count ? `<div class="selection-bar"><span>${this.t("selected")(count)}</span>` +
         `<button class="ghostbtn" data-act="clearsel">${this.t("clearSel")}</button>` +
         (count >= 2 ? `<button class="accent" data-act="openbulk">${this.t("manageSelected")(count)}</button>` : "") + `</div>` : "") +
@@ -1888,9 +1994,11 @@ class ControlOsPanels extends HTMLElement {
     if (anyActions || anyNotify) tabs.push("control");
     const tab = tabs.includes(this.bulkTab) ? this.bulkTab : tabs[0];
     return (
-      `<main>${this.appHeader()}<div class="head editor-head"><button class="ghostbtn" data-act="back">${this.t("back")}</button>` +
-      `<h1>${this.t("manageSelected")(chosen.length)}</h1><p class="low">${chosen.map((id) => esc(this.nameOf(id))).join(", ")}</p></div>` +
-      `<div class="tabs">${tabs.map((key) => `<button aria-pressed="${key === tab}" data-act="bulktab" data-tab="${key}">${this.t(key)}</button>`).join("")}</div>` +
+      `<main>${this.appHeader({
+        title: this.t("manageSelected")(chosen.length),
+        back: true,
+        tabs: tabs.map((key) => `<button aria-pressed="${key === tab}" data-act="bulktab" data-tab="${key}">${this.t(key)}</button>`).join(""),
+      })}<p class="low">${chosen.map((id) => esc(this.nameOf(id))).join(", ")}</p>` +
       `<section class="settings-panel">${sections[tab]()}</section>` +
       `<div class="savebar"><button data-act="discardbulk" ${bulkDirty ? "" : "disabled"}>${this.t("discard")}</button>` +
       `<button class="solid" data-act="sendbulk" ${bulkDirty ? "" : "disabled"}>${this.t("send")(chosen.length)}</button></div></main>`
@@ -2171,11 +2279,10 @@ class ControlOsPanels extends HTMLElement {
       : `<button class="ghostbtn preview-toggle" data-act="togglepreview" aria-expanded="${this.previewOpen}">${this.t("preview")}</button>` +
         (this.previewOpen ? workspace : settings);
     return (
-      `<main>${this.appHeader()}<div class="head editor-head"><button class="ghostbtn" data-act="back">${this.t("back")}</button>${titleHtml}<div class="meta-row">` +
+      `<main>${this.appHeader({ title: `ControlOS · ${this.nameOf(id)}`, back: true, tabs })}<div class="head editor-head">${titleHtml}<div class="meta-row">` +
       this.firmwareBadge(cfg.version, cfg.update?.available) +
       (cfg.v >= 3 && cfg.screen ? `<span class="pill-tag">${esc(cfg.locked ? this.t("locked") : this.screenName(cfg.screen))}</span>` : "") +
       `<p class="low status"><i class="dot ${st.cls}"></i>${esc(st.text)}</p></div></div>` +
-      `<div class="tabs">${tabs}</div>` +
       content +
       `<div class="savebar"><button data-act="discard" ${dirty ? "" : "disabled"}>${this.t("discard")}</button>` +
       `<button class="solid" data-act="sendone" ${dirty ? "" : "disabled"}>${this.t("sendOne")}</button></div></main>`
@@ -2226,7 +2333,7 @@ class ControlOsPanels extends HTMLElement {
     if (!this._hass || this._drag || !this._unsub) return;
     if (this.edit && !this.panels.get(this.edit.id)?.cfg) this.edit = null;
     const active = this.shadowRoot.activeElement;
-    if (active && (active.tagName === "SELECT" || active.tagName === "TEXTAREA" || active.type === "text" || active.type === "number") && !this._force) return;
+    if (active && (active.tagName === "SELECT" || active.tagName === "TEXTAREA" || active.type === "text" || active.type === "number" || active.type === "range") && !this._force) return;
     const he = this._hass.language === "he";
     const dark = this.isDarkUi();
     const scroll = this.scrollTop;
@@ -2295,6 +2402,10 @@ class ControlOsPanels extends HTMLElement {
     if (act === "refreshone" && ed) {
       this.ask(ed.id);
       return this.redraw();
+    }
+    if (act === "quicklock") {
+      this.sendAction(data.id, "lock");
+      return;
     }
     if (act === "walltile") {
       this.wallTileTap(data.panel, Number(data.tile));
@@ -2572,6 +2683,20 @@ class ControlOsPanels extends HTMLElement {
 
   changed(what, el) {
     const ed = this.edit;
+    if (what.startsWith("quick_")) {
+      const id = el.dataset.id;
+      const cfg = this.panels.get(id)?.cfg;
+      el.blur();
+      if (!cfg) return;
+      if (what === "quick_screen") this.sendAction(id, `open:${el.value}`);
+      else {
+        const key = what.slice("quick_".length);
+        const value = key === "theme" ? el.value : Number(el.value);
+        cfg[key] = value; // shown at once; the panel's answer confirms it
+        this.send(id, { [key]: value });
+      }
+      return setTimeout(() => this.redraw(), 0);
+    }
     if (what === "choose") {
       if (el.checked) this.chosen.add(el.dataset.id);
       else this.chosen.delete(el.dataset.id);
