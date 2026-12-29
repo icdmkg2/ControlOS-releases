@@ -5,7 +5,7 @@
 // event esphome.controlos_config. Previews are drawn in the browser; nothing is streamed.
 
 // Stamped into the JavaScript bundle at release time.
-const WEB_VERSION = "3.0.0-dev.41";
+const WEB_VERSION = "3.0.0";
 // The packaged brand icon at header size, embedded for standalone installs.
 const BRAND_ICON = "data:image/webp;base64,UklGRkgEAABXRUJQVlA4WAoAAAAQAAAALwAALwAAQUxQSBoBAAABkGNte2I3r/SPmb0BqKizlxFmxoo34dJuvZIw0yaYmVPHV5r/C865ozZNREwAfw+V0WqsAs0NGJya7fr0EGCNjP7D517/UNfX3148PoQ1MDbfV+uPdxH/YSxLOdfeZk7SChb+MJaVa7VeJ61igLFByVWgd7QLI4SBJ55VZO1vRkOoOKisQrNOUBkXPRXjt4kMvpWX4vo6DtPrJfk8zKkcSUswW9bi/3hzZS3BTKccly/A0PuSvk8QueyplOz3iBXHlIvRWaoQhl56XUbtH8ZDwNiujpfgHR3CAGNFqW6vTlrDAIKxKqXs3j33nKQ1LPwBkb3P1Pqro8TAP42REze+tPH19pkJIk0NmJhb7Pr8JGA0D1Wk1VgF/g5WUDggCAMAAJAPAJ0BKjAAMAA+VSSORaOiIRVargA4BUS2AE6Zb2CgqHvH3L4dwulgD1QeV3slfooepDeXPQA/Z3rVfK7uare5h2ZmPkD+pPYG/VDfK2W9ZQylYOND3+I6YcZHL7fFU4sVuJBRy7YdlKhSVsFgjR/gU+GLRlY/jVj5woLe/MSrTore/hgA/v98keGYTc+mtq9lsVavg2XfDCv6/sKSgHJfWV/NjRGo5NvXVfFCT5F+OsO4yt1/eeJ2Ups8FFL0c+2EJfFD53beMMm2GwYOhhkWn9Mfg0S+13PNwB8X1wSt0CkKZ38g8OF+8dTv7zXVNghuzDFIU9b309HSpgUvpzemP4h5IAXLh9y5B3abCahU3nFUGg01+DftFRMFjPI/TCjbhHJgX9QmF6swO9/8H2Tsv39asK2/tWOWexACfPDtKgTcSZNt8/+KYJ/nQjVHvtR/lsx339vymnSsRkzy4opAl3Z/jf/9QXc+1ffB1ys8SJnd2AS4IoAr0VtKzJTTkvEAxl3ZQ/Jn/jCdx/fzpnzFy9D8+NkkBPfNnP4ffRqBAyVnakzB+wBMbOSii+CRf0PZ6KDc/+MX9hpQFIRluGRdOH/BUi4p5tczLtv/l2omWWlaQd+4ZUsPNn3BfrND4iUHQbyutQX6fuYD84IE8sI5WLFAjUeHQvUrGeJ4XD3nv2/aqeJfEICAVyw3+FEPW/L46i1jTHXeId4D/8HkWzrNgwhIF2mBBoWl7neN1hxa5yqs4lxK3t/LNd/45x8bawsDDswj1jCNZlRFw8S896anVx0fR5TnNYwJ30AmJG/z9TYtph9agTOiKwtKrrLUntbQLQz+bQH/BBjguty1OEv/IzZMWug5e0dPZ8j/QiLHXyFXydLkFYsf+/zc/GcEMU6c5qKolRyRrZ+hybjy70DAJZQETw8OSZNqRcJ0Py5IySur7NxodYO3Ug1zHAUAi5gzbX0MjEsQ/nlZK5MQkeMicF2YTHccKn643pKapKBmGpDHZnuXxIs/TW+J1alFQZ217iGsVYAA";
 
@@ -71,6 +71,7 @@ const T = {
     sendOne: "Send to screen",
     saved: "Saved on screen",
     queuedToast: "Screen offline — change queued",
+    busyToast: "Someone is using the screen. Try again in a moment.",
     actionSent: "Command sent",
     notifSent: "Notification sent",
     nothing: "Nothing to send",
@@ -335,6 +336,7 @@ const T = {
     sendOne: "שליחה למסך",
     saved: "נשמר במסך",
     queuedToast: "המסך לא מחובר — השינוי נשמר בתור",
+    busyToast: "מישהו משתמש במסך. נסה שוב עוד רגע.",
     actionSent: "הפקודה נשלחה",
     notifSent: "ההתראה נשלחה",
     nothing: "אין מה לשלוח",
@@ -1031,6 +1033,7 @@ class ControlOsPanels extends HTMLElement {
     this.confirmKey = ""; // 2-step confirmation key ("restart:id", "install:id", "bulk_restart", "bulk_install")
     this.pending = JSON.parse(localStorage.getItem("controlos-pending") || "{}");
     this._lastMin = "";
+    this._ticks = 0;
   }
 
   connectedCallback() {
@@ -1081,6 +1084,10 @@ class ControlOsPanels extends HTMLElement {
 
   tickLive() {
     if (!this._hass || !this.shadowRoot) return;
+    // A panel reports only when asked: keep asking the ones with changes waiting
+    if (++this._ticks % 20 === 0) {
+      for (const id of Object.keys(this.pending)) if (this.panels.has(id)) this.ask(id);
+    }
     const now = new Date();
     const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     if (hm !== this._lastMin) {
@@ -1157,45 +1164,28 @@ class ControlOsPanels extends HTMLElement {
     }
     const cfg = normalizeCfg(raw);
     const wasSending = p.sending;
+    const busy = Boolean(raw.busy);
+    // What the user changed and has not sent, taken against the config it was made on
+    const editing = Boolean(this.edit && this.edit.id === id);
+    const draft = editing && (!wasSending || busy) ? this.diff() : {};
     clearTimeout(p.timer);
     clearTimeout(p.ack);
     Object.assign(p, { cfg, state: "online", sending: false, timerSynced: false, deviceId: event.data.device_id });
-    if (this.edit && this.edit.id === id) {
-      if (wasSending) {
-        // Sync confirmed state back into the editor after send
-        this.edit.cfg = structuredClone(cfg);
-      } else {
-        // Keep live telemetry fresh (current screen, timer, diagnostics, SD card/upload, update status)
-        // without clobbering any unsaved user draft edits
-        const d = this.edit.cfg;
-        d.v = cfg.v;
-        d.version = cfg.version;
-        d.channels = cfg.channels;
-        d.awake = cfg.awake;
-        d.screen = cfg.screen;
-        d.locked = cfg.locked;
-        d.lock_enabled = cfg.lock_enabled;
-        d.timer = structuredClone(cfg.timer);
-        d.sys = structuredClone(cfg.sys);
-        Object.assign(d.update, {
-          available: cfg.update.available,
-          version: cfg.update.version,
-          checking: cfg.update.checking,
-          failed: cfg.update.failed,
-          summary: cfg.update.summary,
-        });
-        Object.assign(d.sd, {
-          card: cfg.sd.card,
-          free_mb: cfg.sd.free_mb,
-          backup_at: cfg.sd.backup_at,
-          locked: cfg.sd.locked,
-          upload_running: cfg.sd.upload_running,
-          upload_code: cfg.sd.upload_code,
-          upload_received: cfg.sd.upload_received,
-        });
+    // The editor always shows the panel's latest config, with the unsent changes on top
+    if (editing) this.edit.cfg = this.applyPatch(cfg, draft);
+    const sent = p.inflight;
+    p.inflight = null;
+    if (wasSending && busy) this.toast(this.t("busyToast"));
+    else if (wasSending) this.toast(this.t("saved"));
+    if (busy) {
+      // Nothing was taken: keep it for the next round
+      if (sent && !editing) {
+        this.pending[id] = this.mergePatch(this.pending[id] || {}, sent);
+        this.store();
       }
+      this.render();
+      return;
     }
-    if (wasSending) this.toast(this.t("saved"));
     if (this.pending[id]) {
       const patch = this.pending[id];
       delete this.pending[id];
@@ -1204,6 +1194,16 @@ class ControlOsPanels extends HTMLElement {
       return;
     }
     this.render();
+  }
+
+  applyPatch(cfg, patch) {
+    const out = structuredClone(cfg);
+    for (const [key, value] of Object.entries(patch)) {
+      if (["night", "wx", "update", "devices", "sd"].includes(key)) Object.assign(out[key], value);
+      else if (key === "tiles" || key === "scenes") out[key] = out[key].map((old, i) => ({ ...old, ...value[i] }));
+      else out[key] = value;
+    }
+    return out;
   }
 
   store() {
@@ -1221,8 +1221,11 @@ class ControlOsPanels extends HTMLElement {
   async send(id, patch) {
     const p = this.panels.get(id);
     if (!p) return;
+    // Changes made before the panel answers travel together, so none is lost if it never does
+    p.inflight = this.mergePatch(p.inflight || {}, patch);
     const queue = () => {
-      this.pending[id] = this.mergePatch(this.pending[id] || {}, patch);
+      this.pending[id] = this.mergePatch(this.pending[id] || {}, p.inflight || patch);
+      p.inflight = null;
       p.state = "offline";
       p.sending = false;
       this.store();

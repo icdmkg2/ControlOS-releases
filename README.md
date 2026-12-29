@@ -34,8 +34,8 @@ click through HACS.
 
    [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=controlos_panels)
 
-4. Open **ControlOS** in the sidebar. (You can rename the sidebar title or toggle admin-only
-   access anytime under **Settings → Devices & services → ControlOS Panels → Configure**.)
+4. Open **ControlOS** in the sidebar (administrators only). You can rename the sidebar title
+   under **Settings → Devices & services → ControlOS Panels → Configure**.
 
 ---
 

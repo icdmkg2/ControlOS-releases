@@ -10,10 +10,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import (
-    CONF_REQUIRE_ADMIN,
     CONF_SIDEBAR_TITLE,
     DEFAULT_ICON,
-    DEFAULT_REQUIRE_ADMIN,
     DEFAULT_TITLE,
     DOMAIN,
     STATIC_URL,
@@ -37,9 +35,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     title = entry.options.get(
         CONF_SIDEBAR_TITLE, entry.data.get(CONF_SIDEBAR_TITLE, DEFAULT_TITLE)
     )
-    require_admin = entry.options.get(
-        CONF_REQUIRE_ADMIN, entry.data.get(CONF_REQUIRE_ADMIN, DEFAULT_REQUIRE_ADMIN)
-    )
 
     await panel_custom.async_register_panel(
         hass,
@@ -48,7 +43,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         sidebar_title=title or DEFAULT_TITLE,
         sidebar_icon=DEFAULT_ICON,
         module_url=f"{STATIC_URL}?v={VERSION}",
-        require_admin=bool(require_admin),
+        # Only administrators can subscribe to the event the panels answer with
+        require_admin=True,
         config_panel_domain=DOMAIN,
     )
 

@@ -5,8 +5,7 @@
         "title": "מסכי ControlOS",
         "description": "הוספת דף ControlOS לתפריט הצד כדי לנהל את כל מסכי הקיר של ControlOS מתוך Home Assistant.",
         "data": {
-          "sidebar_title": "כותרת בתפריט הצד",
-          "require_admin": "להציג רק למנהלים"
+          "sidebar_title": "כותרת בתפריט הצד"
         }
       }
     },
@@ -19,8 +18,7 @@
       "init": {
         "title": "הגדרות מסכי ControlOS",
         "data": {
-          "sidebar_title": "כותרת בתפריט הצד",
-          "require_admin": "להציג רק למנהלים"
+          "sidebar_title": "כותרת בתפריט הצד"
         }
       }
     }

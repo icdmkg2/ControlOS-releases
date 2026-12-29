@@ -10,9 +10,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 
 from .const import (
-    CONF_REQUIRE_ADMIN,
     CONF_SIDEBAR_TITLE,
-    DEFAULT_REQUIRE_ADMIN,
     DEFAULT_TITLE,
     DOMAIN,
 )
@@ -24,10 +22,6 @@ def _build_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional(
                 CONF_SIDEBAR_TITLE, default=defaults.get(CONF_SIDEBAR_TITLE, DEFAULT_TITLE)
             ): str,
-            vol.Optional(
-                CONF_REQUIRE_ADMIN,
-                default=defaults.get(CONF_REQUIRE_ADMIN, DEFAULT_REQUIRE_ADMIN),
-            ): bool,
         }
     )
 
